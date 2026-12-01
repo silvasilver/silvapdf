@@ -252,7 +252,7 @@ fn paper_section(d: &PrintDraft, sizes: &[(f64, f64)], units: Unit, no_printers:
         params.push(note("note.error", crate::i18n::fmt(tl!("Couldn't open the printer's preferences: {e}"), &[("e", e)])));
     }
     // The spooler answered with no printer at all (#160): say so, rather than leaving Save as PDF looking like the only
-    // thing PdfCraft can do.
+    // thing SilvaPDF can do.
     if no_printers {
         params.push(note(
             "note.no_printers",

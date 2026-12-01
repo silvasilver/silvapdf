@@ -134,7 +134,7 @@ impl ClipBuilder {
 /// The family names to try for a font's `/BaseFont`, best first: subset tag and style suffix
 /// removed, `PSMT`/`MT`/`PS` dropped. The first has camel case and hyphens spaced
 /// (`ABCDEF+TimesNewRomanPSMT` → `Times New Roman`, `MS-Gothic` → `MS Gothic`); the second,
-/// when it differs, is the name as spelt (`SimSun`). A hyphen ends the family only before a
+/// when it differs, is the name as spelt (`PalatinoLinotype`). A hyphen ends the family only before a
 /// style word (`Arial-BoldMT`). Only letters, digits, spaces, `-`, `_` and `.` are kept, so a
 /// name cannot leave its CSS string. Empty when nothing is left.
 pub fn font_family(base_font: &str) -> Vec<String> {
@@ -346,15 +346,18 @@ mod tests {
         assert_eq!(f("Helvetica-Oblique"), ["Helvetica"]);
         assert_eq!(f("MS-Gothic"), ["MS Gothic", "MS-Gothic"], "a hyphen before a family word stays in the name");
         assert_eq!(f("Segoe-UI-Bold"), ["Segoe UI", "Segoe-UI"], "the style is the last part");
-        assert_eq!(f("SimSun"), ["Sim Sun", "SimSun"], "the name as spelt is tried too");
+        assert_eq!(f("PalatinoLinotype"), ["Palatino Linotype", "PalatinoLinotype"], "the name as spelt is tried too");
         assert_eq!(f("abcdef+Foo"), ["abcdefFoo"], "a lower-case prefix is not a subset tag");
         assert!(f("").is_empty());
         assert!(f("+'\"\\;").is_empty());
         assert!(f(&"Ab".repeat(10_000)).iter().all(|f| f.chars().count() <= MAX_FAMILY_CHARS * 2));
-        let st = ClipStyle { families: f("SimSun"), ..ClipStyle::default() };
+        let st = ClipStyle { families: f("PalatinoLinotype"), ..ClipStyle::default() };
         let mut b = ClipBuilder::new();
         b.push("x", &st);
-        assert_eq!(clip_html(&b.finish()).0, "<p style=\"margin:0\"><span style=\"font-family:'Sim Sun','SimSun'\">x</span></p>\n");
+        assert_eq!(
+            clip_html(&b.finish()).0,
+            "<p style=\"margin:0\"><span style=\"font-family:'Palatino Linotype','PalatinoLinotype'\">x</span></p>\n"
+        );
     }
 
     #[test]

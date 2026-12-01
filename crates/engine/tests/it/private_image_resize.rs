@@ -63,7 +63,7 @@ fn private_cropped_images_resize_save_reopen_and_undo() {
                     .into_iter()
                     .map(|l| (l.text.clone(), l.rect, l.font.clone(), l.size, l.color, l.baseline()))
                     .collect::<Vec<_>>();
-                assert_eq!(current_text, original_text, "all Chinese and Latin labels stay put");
+                assert_eq!(current_text, original_text, "all labels stay put");
                 for (other, (a, b)) in after.iter().zip(&images).enumerate().filter(|(other, _)| *other != index) {
                     assert_eq!(
                         (a.rect, a.visible_rect, a.matrix, a.object),

@@ -229,7 +229,7 @@ fn bare_window() -> Harness<'static, PdfCraftApp> {
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn a_file_named_with_open_parameters_opens_at_their_destination() {
-    // #3425: a help system starts PdfCraft with `manual.pdf#nameddest=…`.
+    // #3425: a help system starts SilvaPDF with `manual.pdf#nameddest=…`.
     let path = manual("launch");
     for (parameters, page) in [("#nameddest=Load Flow", 3), ("#nameddest=intro", 1), ("#intro", 1), ("#page=5", 4), ("#zoom=200", 2)] {
         let mut h = bare_window();

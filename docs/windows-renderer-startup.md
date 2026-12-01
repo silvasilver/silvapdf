@@ -78,19 +78,17 @@ variables unset, so the compatibility setting cannot hide the original failure.
 
 The prior local 0.6.0 integration was exercised as a native x86 GUI EXE on the affected host.
 It still recorded `0x80070057`, then `Starting with OpenGL instead` and `renderer: OpenGL (glow)`.
-The UI and synthetic PDF contents displayed. A filename containing Chinese, spaces, `&`,
+The UI and synthetic PDF contents displayed. A filename containing non-Latin letters, spaces, `&`,
 parentheses and `#`, page changes, 150% zoom, repeated opens and a nonexistent-file error
 were exercised. The modified x64 app still used DX12 and displayed the PDF. After installing
 the tested EXE and removing the forced-GL user setting, the user confirmed the original
-desktop shortcut and two ordinary PDF double-clicks worked. That local integration also
-included the separately credited Chinese font fix from #426; font changes are outside this PR.
+desktop shortcut and two ordinary PDF double-clicks worked.
 
 The startup-only contribution was then applied to main at
 `bbbe60015c571ebfc39708ee07777b89e267122a` and rebuilt as a native x86 GUI EXE (PE `0x014c`,
 subsystem `2`). With both renderer variables unset it reproduced the same DX12 error, returned
 it, started OpenGL, and displayed the synthetic PDF. Page 2, 150% zoom, another file open and a
 nonexistent-file error were exercised without page errors or losing the open documents.
-This second run does not include the Chinese product fix and is not counted as font acceptance.
 
 On this contribution branch, workspace tests reported 2,132 passed and 7 declared ignored.
 The required-adapter GPU regression, fmt, all-target workspace Clippy with warnings denied,

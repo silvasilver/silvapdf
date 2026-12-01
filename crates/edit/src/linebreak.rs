@@ -1,5 +1,5 @@
 //! Where a row of rewrapped text may end besides a space: between two characters when either is
-//! written without spaces between words (Chinese and Japanese ideographs and kana), following the
+//! written without spaces between words (Japanese ideographs and kana), following the
 //! simple cases of Unicode line breaking (UAX #14, class ID). The row must not then begin with a
 //! character that closes or follows (closing brackets and quotes, commas and full stops, small
 //! kana, the prolonged sound mark, iteration marks) or end with one that opens (opening brackets
@@ -125,7 +125,7 @@ fn no_end(c: char) -> bool {
     )
 }
 
-/// Whether a row may end between `before` and `after` in Chinese or Japanese, neither of them a
+/// Whether a row may end between `before` and `after` in Japanese, neither of them a
 /// space. Thai needs the whole word ([`breaks`]).
 fn between(before: char, after: char) -> bool {
     (ideographic(before) || ideographic(after)) && !no_start(after) && !no_end(before) && !thai_no_start(after) && !thai_no_end(before)

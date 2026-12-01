@@ -106,7 +106,7 @@ fn is_complex(c: char) -> bool {
 }
 
 /// Hangul, which [`is_cjk`] counts as CJK: syllables, the two jamo blocks, the compatibility
-/// jamo and the halfwidth jamo. Korean is written with spaces between its words (띄어쓰기), unlike Chinese and Japanese,
+/// jamo and the halfwidth jamo. Korean is written with spaces between its words (띄어쓰기), unlike Japanese,
 /// so a gap between two Korean syllables may be a word gap and is read as one from half a line
 /// height upwards -- a document that writes its spaces as position rather than as space
 /// characters would otherwise lose them (#3722 review).
@@ -631,8 +631,8 @@ fn arrange(glyphs: &[TextGlyph]) -> (Vec<usize>, Vec<u32>, Vec<bool>) {
                 let pair_threshold = pair_threshold(base(p), base(c), typical, threshold);
                 let (pt, ct) = (cluster_text(p), cluster_text(c));
                 // Character spacing is added after every glyph of a show (`Tc`, ISO 32000-2 §9.3.2), so text spread to a
-                // wider column -- a Chinese label on a form, 分散對齊 -- repeats one gap, while the gap between two cells
-                // of a row stands on its own. A repeated gap is therefore spacing at any width. Chinese and Japanese
+                // wider column -- a label on a form -- repeats one gap, while the gap between two cells
+                // of a row stands on its own. A repeated gap is therefore spacing at any width. Japanese
                 // write no spaces between these characters, so a space inferred inside a label changes what Copy gives
                 // and stops Find matching it (#3713). The whole-line typical gap cannot tell the two apart: on these
                 // lines most gaps are the zero of the value beside the label.
@@ -648,7 +648,7 @@ fn arrange(glyphs: &[TextGlyph]) -> (Vec<usize>, Vec<u32>, Vec<bool>) {
                 };
                 // Korean keeps the narrower tolerance and no repetition: its words are separated by spaces, which
                 // a file may write as position rather than as space characters. Measured on three Korean words at
-                // one em, drawn without space glyphs: with the Chinese rule they read as 안녕하세요여러분.
+                // one em, drawn without space glyphs: with the Japanese rule they read as 안녕하세요여러분.
                 let hangul = pt.chars().any(is_hangul) || ct.chars().any(is_hangul);
                 let cjk = pt.chars().any(is_cjk) && ct.chars().any(is_cjk) && (gap < h * 0.5 || (!hangul && spread(w)));
                 // A combining sign that rides on no glyph before it (drawn apart from its base, or in a run of its own)

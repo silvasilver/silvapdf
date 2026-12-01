@@ -536,7 +536,7 @@ mod substitution_tests {
 
     use super::{FontInfo, inspect};
 
-    /// One page naming four fonts the document does not embed: a Chinese CID font (Adobe-GB1), a
+    /// One page naming four fonts the document does not embed: a CID font of a collection with no licensed face, a
     /// Japanese one (Adobe-Japan1), an unknown serif-flagged simple font, and an aliased
     /// standard-14 name.
     const NOT_EMBEDDED: &[u8] = b"%PDF-1.7
@@ -563,11 +563,11 @@ trailer << /Size 13 /Root 1 0 R >>
     fn doc_info_says_which_face_stands_in_and_why() {
         let info = inspect(Arc::new(NOT_EMBEDDED.to_vec()), None).expect("opens");
 
-        // The one that matters most to a user: a Chinese PDF that draws nothing. Before this,
+        // The one that matters most to a user: a PDF that draws nothing. Before this,
         // doc_info said only `embedded: false` and left them to guess.
         let cjk = font(&info.fonts, "STSong-Light");
         assert!(!cjk.embedded);
-        assert_eq!(cjk.substitute, None, "no licensed Chinese face, so nothing stands in");
+        assert_eq!(cjk.substitute, None, "no licensed face, so nothing stands in");
         let why = cjk.substitution.as_deref().unwrap_or_default();
         assert!(why.contains("no licensed face") && why.contains("rather than the wrong glyphs"), "{why}");
 

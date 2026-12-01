@@ -238,7 +238,7 @@ impl Session {
     pub const KEY: &'static str = "session";
 }
 
-/// Everything PdfCraft keeps for the user.
+/// Everything SilvaPDF keeps for the user.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PdfCraftSettings {
@@ -256,10 +256,10 @@ pub struct PdfCraftSettings {
 
 impl Settings for PdfCraftSettings {
     const APP_ID: &'static str = "pdfcraft";
-    const FOLDER_NAME: &'static str = "PdfCraft";
+    const FOLDER_NAME: &'static str = "SilvaPDF";
     const SCHEMA_VERSION: u32 = 1;
-    const PORTABLE_MARKERS: &'static [&'static str] = &["portable.txt", "PdfCraft.portable"];
-    const PORTABLE_DIR: &'static str = "PdfCraftData";
+    const PORTABLE_MARKERS: &'static [&'static str] = &["portable.txt", "SilvaPDF.portable"];
+    const PORTABLE_DIR: &'static str = "SilvaPDFData";
 }
 
 /// The settings store the app reads its preferences from and writes them to.
@@ -368,7 +368,7 @@ fn legacy_folders(resolved: &craft::settings::Resolved) -> Vec<PathBuf> {
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
         folders.extend(config.map(|c| c.join("pdfcraft")));
     }
-    folders.extend(eframe::storage_dir("PdfCraft"));
+    folders.extend(eframe::storage_dir("SilvaPDF"));
     folders.extend(eframe::storage_dir("PrintCraft"));
     folders
 }
@@ -389,7 +389,7 @@ pub fn legacy_files() -> Vec<LegacyFile<PdfCraftSettings>> {
 #[test]
 fn legacy_search_respects_the_selected_profile() {
     use craft::settings::{Resolved, Rule};
-    let profile = PathBuf::from("PdfCraftData");
+    let profile = PathBuf::from("SilvaPDFData");
     let resolve = |rule, dir| legacy_folders(&Resolved { dir, rule, warning: None });
     for rule in [Rule::Portable, Rule::Override, Rule::EnvVar("PDFCRAFT_CONFIG_DIR".into())] {
         assert_eq!(resolve(rule, Some(profile.clone())), vec![profile.clone()]);
@@ -398,7 +398,7 @@ fn legacy_search_respects_the_selected_profile() {
     assert_eq!(resolve(Rule::Platform, Some(profile.clone())).first(), Some(&profile));
 }
 
-/// The `app.ron` of each folder, a PdfCraft entry then a PrintCraft entry, in folder order.
+/// The `app.ron` of each folder, a SilvaPDF entry then a PrintCraft entry, in folder order.
 pub fn legacy_files_in(folders: &[PathBuf]) -> Vec<LegacyFile<PdfCraftSettings>> {
     folders
         .iter()
@@ -411,12 +411,12 @@ pub fn legacy_files_in(folders: &[PathBuf]) -> Vec<LegacyFile<PdfCraftSettings>>
 
 type Parsed = Result<(PdfCraftSettings, Vec<SectionError>), String>;
 
-/// An `app.ron` written by PdfCraft: the JSON string under `pdfcraft`.
+/// An `app.ron` written by SilvaPDF: the JSON string under `pdfcraft`.
 fn parse_app_ron_pdfcraft(bytes: &[u8]) -> Parsed {
     parse_app_ron(bytes, "pdfcraft")
 }
 
-/// An `app.ron` written by PrintCraft, PdfCraft's former name: the JSON string under `printcraft`.
+/// An `app.ron` written by PrintCraft, SilvaPDF's former name: the JSON string under `printcraft`.
 fn parse_app_ron_printcraft(bytes: &[u8]) -> Parsed {
     parse_app_ron(bytes, "printcraft")
 }

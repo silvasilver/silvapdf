@@ -1,7 +1,7 @@
 //! Literal search in normalized page text, retaining the original glyph owners.
 //!
 //! The page text is read as characters, each owned by the glyph it came from. Words and lines are
-//! separated by one space, except where a line of Chinese or Japanese runs on to the next: a break
+//! separated by one space, except where a line of Japanese runs on to the next: a break
 //! between two such characters is no word break, so it reads as nothing and "検知機構" is found
 //! when the line ends after "検知". A Latin compatibility ligature (U+FB00–U+FB06) reads as its
 //! letters in the page and in the query, so "office" finds "o\u{FB03}ce". A word divided by a
@@ -175,7 +175,7 @@ fn characters(page: &PageText, texts: &[String], divided: &[bool], reading: Hyph
         // a line that ends in one runs on to the next with no word break between them.
         // Other invisible characters after the soft hyphen don't hide it.
         let soft_break = line_break && last_kept(page, i) == Some('\u{AD}');
-        // So does a line of Chinese or Japanese that runs on to the next. The characters on both
+        // So does a line of Japanese that runs on to the next. The characters on both
         // sides of the break are the visible ones: invisible characters are skipped below, and a
         // variation selector after the last one only picks its glyph.
         let joined = line_break && last_base.is_some_and(unspaced) && first_visible(page, i).is_some_and(unspaced) && wraps(page, i);

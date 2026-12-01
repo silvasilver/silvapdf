@@ -37,7 +37,7 @@ pub const MAX_DATE_FORMAT_CHARS: usize = 64;
 /// Month and weekday names in one language. Weekdays start on Sunday.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DateLanguage {
-    /// The interface-language code where there is one (`en`, `cs`, `pt-br`, `zh-hans`, …).
+    /// The interface-language code where there is one (`en`, `cs`, `pt-br`, …).
     pub code: &'static str,
     /// Its name in itself, for pickers.
     pub name: &'static str,
@@ -51,8 +51,6 @@ pub struct DateLanguage {
 }
 
 const CJK_MONTHS: [&str; 12] = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
-const ZH_MONTHS: [&str; 12] = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
-const ZH_DAYS: [&str; 7] = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
 
 const AR_MONTHS: [&str; 12] = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const AR_DAYS: [&str; 7] = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -63,7 +61,7 @@ const CKB_DAYS: [&str; 7] = ["یەکشەممە", "دووشەممە", "سێشەم
 
 /// The languages month and weekday names can be written in (Preferences ▸ Date format ▸ Language):
 /// the interface languages, in the same order and with the same names.
-pub static DATE_LANGUAGES: [DateLanguage; 36] = [
+pub static DATE_LANGUAGES: [DateLanguage; 34] = [
     DateLanguage {
         code: "en",
         name: "English",
@@ -81,24 +79,6 @@ pub static DATE_LANGUAGES: [DateLanguage; 36] = [
         months_short: CJK_MONTHS,
         days: ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"],
         days_short: ["日", "月", "火", "水", "木", "金", "土"],
-    },
-    DateLanguage {
-        code: "zh-hans",
-        name: "简体中文",
-        months: ZH_MONTHS,
-        months_with_day: None,
-        months_short: CJK_MONTHS,
-        days: ZH_DAYS,
-        days_short: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
-    },
-    DateLanguage {
-        code: "zh-hant",
-        name: "繁體中文",
-        months: ZH_MONTHS,
-        months_with_day: None,
-        months_short: CJK_MONTHS,
-        days: ZH_DAYS,
-        days_short: ["週日", "週一", "週二", "週三", "週四", "週五", "週六"],
     },
     DateLanguage {
         code: "cs",
@@ -605,7 +585,7 @@ pub fn use_form_date_language(code: &str) {
 
 /// The characters of `text` that Fill & Sign can't write into a PDF yet, each once. Its text is
 /// drawn in Helvetica with WinAnsi encoding (Western European letters), so anything else (`ř`,
-/// Japanese, Chinese) would become `?` in the file.
+/// Japanese) would become `?` in the file.
 pub fn unwritable(text: &str) -> String {
     let mut out = String::new();
     for c in text.chars() {
@@ -899,8 +879,6 @@ mod tests {
         assert_eq!(in_lang("dddd, d mmmm", "te"), "శనివారం, 7 మార్చి");
         assert_eq!(in_lang("dddd, d mmmm", "ar"), "السبت, 7 مارس");
         assert_eq!(in_lang("yyyy\\年mmmmd\\日 dddd", "ja"), "2026年3月7日 土曜日");
-        assert_eq!(in_lang("yyyy\\年mmmmd\\日 dddd", "zh-hans"), "2026年三月7日 星期六");
-        assert_eq!(in_lang("ddd", "zh-hant"), "週六");
         assert_eq!(in_lang("dddd, d mmmm yyyy", "sq"), "e shtunë, 7 mars 2026");
         assert_eq!(in_lang("ddd d mmm", "sq"), "sht 7 mar");
         assert_eq!(in_lang("dddd d. mmmm yyyy", "nb"), "lørdag 7. mars 2026");
@@ -973,7 +951,7 @@ mod tests {
         assert_eq!(s.today_text(None, None).as_deref(), Ok("terça-feira 14 novembro"));
         assert_eq!(s.today_text(Some("d mmmm"), Some("uk")).as_deref(), Ok("14 листопада"), "Ukrainian months after a day");
         assert_eq!(s.today_text(Some("dddd d mmmm"), Some("de")).as_deref(), Ok("Dienstag 14 November"));
-        assert!(s.set_date_language(Some("xx")).unwrap_err().contains("zh-hant"), "only the interface languages");
+        assert!(s.set_date_language(Some("xx")).unwrap_err().contains("pt-br"), "only the interface languages");
         assert_eq!(s.date_language(), Some("pt-br"), "an unknown language keeps the previous one");
         s.set_date_language(Some("LT")).unwrap();
         assert_eq!(s.date_language(), Some("lt"));

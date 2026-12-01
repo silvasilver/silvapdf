@@ -55,7 +55,7 @@ enum Line {
         act: Option<Act>,
         /// Whether the row works now: needs page assembly allowed.
         enabled: bool,
-        /// Not in PdfCraft yet: shown dimmed, as Acrobat lists it, and says it is planned when hovered.
+        /// Not in SilvaPDF yet: shown dimmed, as Acrobat lists it, and says it is planned when hovered.
         later: bool,
         /// Starts a group: room above it.
         space: bool,

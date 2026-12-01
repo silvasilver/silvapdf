@@ -5,7 +5,7 @@ use winsafe::{HMONITOR, HWND, POINT, RECT, WINDOWPLACEMENT, co};
 
 pub(super) fn restore(window: &winit::window::Window) {
     // Presentation belongs to the document session. An OS fullscreen flag restored
-    // by eframe while PdfCraft is showing Home otherwise leaves Home without captions.
+    // by eframe while SilvaPDF is showing Home otherwise leaves Home without captions.
     if window.fullscreen().is_some() {
         window.set_fullscreen(None);
     }
@@ -16,11 +16,11 @@ pub(super) fn restore(window: &winit::window::Window) {
         if hwnd.ptr() as isize == raw.hwnd.get()
             && let Err(error) = fit_restore_bounds(&hwnd)
         {
-            log::warn!("could not fit the restored PdfCraft window: {error}");
+            log::warn!("could not fit the restored SilvaPDF window: {error}");
         }
         true
     }) {
-        log::warn!("could not read the PdfCraft window placement: {error}");
+        log::warn!("could not read the SilvaPDF window placement: {error}");
     }
 }
 

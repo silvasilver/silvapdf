@@ -143,7 +143,7 @@ impl PdfCraftApp {
         let mark = if dirty { " •" } else { "" };
         let titled = |name: Option<String>| {
             name.or_else(|| self.combine_showing().then(|| tl!("Combine files").to_owned()))
-                .map_or_else(|| "PdfCraft".to_owned(), |name| format!("{name}{mark} — PdfCraft"))
+                .map_or_else(|| "SilvaPDF".to_owned(), |name| format!("{name}{mark} — SilvaPDF"))
         };
         let title = titled(front.and_then(|i| crate::canvas::tab_label(self, i)));
         // The web page's title is what an embedding host reads to tell which file opened, so it
@@ -517,7 +517,6 @@ impl PdfCraftApp {
             pending_urls: Vec::new(),
             startup_superseded: false,
             startup_files: Vec::new(),
-            community_card_closed: false,
             pending_link: None,
             pending_window: None,
             pending_remote_link: None,
@@ -576,7 +575,7 @@ impl PdfCraftApp {
         root.sizes = Arc::clone(sizes);
         // Every parameter dialog lays out as a document dialog: inline captions, shaded groups, buttons across the foot.
         root.values.set(craft::ui::patterns::form_dialogs::DialogLayout(craft::ui::patterns::form_dialogs::ParamLayout::Document));
-        // PdfCraft's looks, opt-in over the framework's defaults: the filled dropdown triangle, shrinking document
+        // SilvaPDF's looks, opt-in over the framework's defaults: the filled dropdown triangle, shrinking document
         // tabs with the modified dot, quiet (ghost) Cancel and Don't Save, the theme's page insets and the note
         // pop-up's flat Reply button.
         root.values

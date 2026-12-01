@@ -118,7 +118,7 @@ pub(crate) fn signatures_of(
 
 /// Validate the signature fields of `editor`'s working state (written as `bytes`). While that
 /// state is still the file as opened plus only what opening appended, the file as read is
-/// validated instead: PdfCraft's own open-time revisions are not changes made since signing.
+/// validated instead: SilvaPDF's own open-time revisions are not changes made since signing.
 pub(crate) fn editor_signatures(
     editor: &crate::history::Editor,
     bytes: &[u8],

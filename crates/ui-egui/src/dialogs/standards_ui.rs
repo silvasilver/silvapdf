@@ -89,7 +89,7 @@ impl PdfCraftApp {
         crate::dialogs::host::open(self, dialog);
     }
 
-    /// What PdfCraft's checks find in the active document at the chosen level.
+    /// What SilvaPDF's checks find in the active document at the chosen level.
     fn pdfa_verify(&self) -> Option<Vec<Issue>> {
         let (_, id) = self.active_ids()?;
         let level = self.pdfa.level;
@@ -106,7 +106,7 @@ impl PdfCraftApp {
         let left = issues.len();
         self.notify(if left == 0 {
             crate::i18n::fmt(
-                tl!("PdfCraft's checks now find no problems for {level}. This is not a validator result. Save to keep the changes."),
+                tl!("SilvaPDF's checks now find no problems for {level}. This is not a validator result. Save to keep the changes."),
                 &[("level", level.label())],
             )
         } else if left == 1 {
@@ -177,7 +177,7 @@ impl StackDialog for PdfaDialog {
                     }
                     Some(v) if v.is_empty() => {
                         Text::new(crate::i18n::fmt(
-                            tl!("PdfCraft's checks found no problems for {level}. This is not a validator result."),
+                            tl!("SilvaPDF's checks found no problems for {level}. This is not a validator result."),
                             &[("level", f.level.label())],
                         ))
                         .show(ui);
@@ -222,7 +222,7 @@ fn finding(id: u64, i: &Issue) -> Finding {
 
 #[cfg(test)]
 mod wording_tests {
-    /// The Standards panel reports what PdfCraft's own checks found; only a run of an external
+    /// The Standards panel reports what SilvaPDF's own checks found; only a run of an external
     /// validator can state the stronger thing, and none is recorded here.
     #[test]
     fn no_standards_panel_wording_claims_conformance() {

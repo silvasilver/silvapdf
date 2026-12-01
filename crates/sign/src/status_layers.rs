@@ -103,9 +103,8 @@ impl<'a> Face<'a> {
 }
 
 /// The ISO 15924 script of `words`, which picks the face that draws them ([`face_for`]), or `None`
-/// for the Latin, Cyrillic and Greek that Inter draws. Han without kana is `Hani`: Chinese, which
-/// stays English, as a Japanese face would draw it in Japanese letterforms and the Chinese faces
-/// are for the interface alone.
+/// for the Latin, Cyrillic and Greek that Inter draws. Han without kana is `Hani`, which
+/// stays English, as a Japanese face would draw it in Japanese letterforms.
 fn script_of(words: &[&str]) -> Option<&'static str> {
     let any = |is: fn(char) -> bool| words.iter().flat_map(|w| w.chars()).any(is);
     if any(
@@ -128,8 +127,7 @@ fn script_of(words: &[&str]) -> Option<&'static str> {
 }
 
 /// A face that draws all of `words`: Inter when `script` is `None`, else a craft-fonts face that
-/// PdfCraft writes `script` into documents with. A face's scripts alone don't decide it: the
-/// Chinese one is for the interface alone (ATTRIBUTION.toml), whatever scripts it is meant for.
+/// SilvaPDF writes `script` into documents with.
 fn face_for(script: Option<&str>, words: &[&str]) -> Option<&'static [u8]> {
     let draws = |bytes: &[u8]| words.iter().all(|w| embedding::covers(bytes, w));
     let faces = match script {
@@ -1511,9 +1509,8 @@ mod tests {
         // Arabic, Japanese, Telugu, Thai and Devanagari are shaped in a craft-fonts face meant for
         // the script and drawn as outlines when the build has one, and drawn in English when it
         // does not.
-        // Chinese is always English: no face is picked for it, since the Japanese ones would draw
-        // Japanese letterforms and the Chinese one is for the interface alone, even where
-        // craft-fonts says it is meant for Hani.
+        // Han without kana is always English: no face is picked for it, since the Japanese ones
+        // would draw Japanese letterforms.
         let cases = [
             ("Arab", ["التوقيع صالح", "الصلاحية غير معروفة", "التوقيع غير صالح"]),
             ("Jpan", ["署名は有効", "有効性は不明", "署名は無効"]),
@@ -1552,7 +1549,7 @@ mod tests {
 
     #[test]
     fn captions_no_font_draws_are_all_drawn_in_english() {
-        // One caption no face is picked for (Chinese) sends all three to English, so two
+        // One caption no face is picked for (Han without kana) sends all three to English, so two
         // signatures in different states never read in two languages.
         let mixed = captions("签名有效", "Действительность неизвестна", "Подпись недействительна");
         for (status, english) in [(Status::Valid, "Signature valid"), (Status::Unknown, "Validity unknown")] {

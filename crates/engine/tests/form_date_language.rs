@@ -140,7 +140,7 @@ fn every_date_language_reads_back_what_it_writes() {
 }
 
 /// A form whose text fields are each `(name, font, format script)`: `/Helv` is Helvetica with
-/// WinAnsi, `/Song` a Chinese font with a Unicode CMap, which also holds Cyrillic.
+/// WinAnsi, `/Song` a CID font with a Unicode CMap, which also holds Cyrillic.
 fn form(fields: &[(&str, &str, &str)]) -> Document {
     let n = fields.len();
     let first = 6;
@@ -160,7 +160,7 @@ fn form(fields: &[(&str, &str, &str)]) -> Document {
             y + 20
         ));
     }
-    objs.push("<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> >>] >>".into());
+    objs.push("<< /Type /Font /Subtype /Type0 /BaseFont /HYSMyeongJo-Medium /Encoding /UniKS-UCS2-H /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /HYSMyeongJo-Medium /CIDSystemInfo << /Registry (Adobe) /Ordering (Korea1) /Supplement 2 >> >>] >>".into());
     let mut out = b"%PDF-1.7
 "
     .to_vec();

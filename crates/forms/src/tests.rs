@@ -125,7 +125,7 @@ fn a_button_caption_its_fonts_encoding_cant_hold_is_reported() {
         "<< /Type /Page /Parent 2 0 R /Annots [7 0 R] >>".into(),
         "<< /Fields [7 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R /CN 6 0 R >> >> >>".into(),
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".into(),
-        "<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> >>] >>".into(),
+        "<< /Type /Font /Subtype /Type0 /BaseFont /HYSMyeongJo-Medium /Encoding /UniKS-UCS2-H /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /HYSMyeongJo-Medium /CIDSystemInfo << /Registry (Adobe) /Ordering (Korea1) /Supplement 2 >> >>] >>".into(),
         // A UCS-2 CMap holds 签 but not a character beyond U+FFFF, which is drawn as `?`.
         "<< /Type /Annot /Subtype /Widget /FT /Btn /T (go) /Ff 65536 /DA (/CN 9 Tf 0 g) /MK << /CA <FEFF7B7E>> >> /Rect [50 700 140 711] /P 3 0 R >>".into(),
     ];
@@ -1160,7 +1160,7 @@ fn text_a_field_font_cannot_hold_is_kept_marked_and_redrawn_elsewhere() {
         "<< /Type /Page /Parent 2 0 R /Annots [7 0 R 8 0 R 9 0 R] >>".into(),
         "<< /Fields [7 0 R 8 0 R 9 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R /CN 6 0 R >> >> >>".into(),
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".into(),
-        "<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> >>] >>".into(),
+        "<< /Type /Font /Subtype /Type0 /BaseFont /HYSMyeongJo-Medium /Encoding /UniKS-UCS2-H /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /HYSMyeongJo-Medium /CIDSystemInfo << /Registry (Adobe) /Ordering (Korea1) /Supplement 2 >> >>] >>".into(),
         "<< /Type /Annot /Subtype /Widget /FT /Tx /T (name) /DA (/Helv 10 Tf 0 g) /V (Ada) /Rect [50 700 200 715] /P 3 0 R >>".into(),
         "<< /Type /Annot /Subtype /Widget /FT /Tx /T (cn) /DA (/CN 10 Tf 0 g) /Rect [50 600 200 615] /P 3 0 R >>".into(),
         "<< /Type /Annot /Subtype /Widget /FT /Ch /T (city) /Ff 131072 /DA (/Helv 10 Tf 0 g) /Opt [(Zurich) <FEFF5317004E4EAC>] /Rect [50 500 200 515] /P 3 0 R >>".into(),
@@ -1174,7 +1174,7 @@ fn text_a_field_font_cannot_hold_is_kept_marked_and_redrawn_elsewhere() {
         let mark = doc.get(w.obj).as_dict().and_then(pdfcraft_fonts::undrawn_mark);
         (String::from_utf8_lossy(&s.decoded().unwrap()).into_owned(), mark)
     };
-    // A WinAnsi field: the Chinese value is kept and marked; Helvetica draws `?` for it.
+    // A WinAnsi field: the undrawable value is kept and marked; Helvetica draws `?` for it.
     assert!(!need_appearances(&doc));
     set_value(&mut doc, "name", &FieldValue::Text("签名 Ada".into())).unwrap();
     assert_eq!(field(&fields(&doc), "name").value, ["签名 Ada"]);
@@ -1395,7 +1395,7 @@ fn check_boxes_and_radios_switch_states() {
     let size = field(&all, "size");
     assert_eq!(size.value, ["L"]);
     assert_eq!(size.widgets.iter().map(|w| w.state.clone().unwrap()).collect::<Vec<_>>(), ["Off", "L"]);
-    // The bare check box got PdfCraft's own appearances and kept its other keys.
+    // The bare check box got SilvaPDF's own appearances and kept its other keys.
     let bare = field(&all, "bare");
     assert_eq!(bare.value, ["Yes"]);
     assert_eq!(bare.widgets[0].on_state.as_deref(), Some("Yes"));
@@ -5299,7 +5299,7 @@ fn dr_fonts(doc: &Document) -> Dict {
 }
 
 /// #3441: Acrobat shows nothing in a text field it redraws after typing when the field's `/DR`
-/// font is a dictionary written inline. A form PdfCraft makes holds each font as its own object.
+/// font is a dictionary written inline. A form SilvaPDF makes holds each font as its own object.
 #[test]
 fn a_new_form_holds_its_fonts_as_objects() {
     let mut doc = document(&[
@@ -5375,7 +5375,7 @@ fn an_indirect_resource_dictionary_and_a_complete_inline_set_are_handled() {
 
 /// #3441: fonts the form already has are its own, not replaced by the standard ones: an inline
 /// `/Helv` that is Arial becomes an object that is still Arial, a `/TiRo` object stays that
-/// object, and a form needing no change leaves its `/DR` object unwritten. The fonts PdfCraft
+/// object, and a form needing no change leaves its `/DR` object unwritten. The fonts SilvaPDF
 /// adds use WinAnsi, as Acrobat's do.
 #[test]
 fn existing_form_fonts_are_kept_and_an_unchanged_resource_dictionary_is_not_rewritten() {
@@ -5550,7 +5550,7 @@ fn assert_requested_font_shapes(doc: &Document, acro: &Dict, dr: &Object, fonts:
 }
 
 /// #3441 (review follow-up): filling a field converts the form's inline `/DR` fonts, so a form
-/// an earlier PdfCraft made works in Acrobat once it has been filled here. Nothing is added. A
+/// an earlier SilvaPDF made works in Acrobat once it has been filled here. Nothing is added. A
 /// form a signature covers keeps `/DR` as the signer saw it, and a form whose fonts are objects
 /// already leaves its `/DR` object unwritten.
 #[test]
@@ -5997,7 +5997,7 @@ fn state_ap(doc: &Document, w: &Widget, state: &str) -> String {
     String::from_utf8_lossy(&s.decoded().unwrap()).into_owned()
 }
 
-/// The decoded appearance PdfCraft would save for text or choice field `name` of `doc`.
+/// The decoded appearance SilvaPDF would save for text or choice field `name` of `doc`.
 fn saved_look(doc: &Document, name: &str) -> String {
     let all = fields(doc);
     let f = field(&all, name);

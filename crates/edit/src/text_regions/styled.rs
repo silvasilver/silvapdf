@@ -742,7 +742,7 @@ fn row_step(style: &BlockStyle, size: f64, source_leading: f64) -> f64 {
 type WrappedStyledRows = (StyledRows, RowRanges, Vec<usize>, Vec<bool>, Vec<usize>, ExplicitRows);
 
 /// For each of `chars`, whether a row may end just before it inside a run of non-space characters
-/// (Chinese, Japanese and Thai), worked out once per run: Thai words need the whole run, not just
+/// (Japanese and Thai), worked out once per run: Thai words need the whole run, not just
 /// two neighbours.
 fn styled_break_before(chars: &[StyledChar]) -> Vec<bool> {
     let mut break_before = vec![false; chars.len()];
@@ -775,7 +775,7 @@ fn wrap_styled_rows(
     let mut row_soft = Vec::new();
     let mut next_soft = false;
     // How many separator characters a wrap trimmed off the row that just ended, for the row
-    // about to start (0 for a Chinese, Japanese or Thai word split, which trims none; meaningless unless
+    // about to start (0 for a Japanese or Thai word split, which trims none; meaningless unless
     // the row it belongs to is soft). Mirrors `next_soft`.
     let mut row_gap = Vec::new();
     let mut next_gap = 0usize;
@@ -812,7 +812,7 @@ fn wrap_styled_rows(
         }
         let mut end = at + 1;
         if !item.0.is_whitespace() {
-            // A word ends at a space, or where Chinese, Japanese or Thai text may break inside it.
+            // A word ends at a space, or where Japanese or Thai text may break inside it.
             while chars.get(end).is_some_and(|c| !c.0.is_whitespace()) && !break_before.get(end).copied().unwrap_or(false) {
                 end += 1;
             }
@@ -1806,7 +1806,7 @@ fn push_whole_paragraph_marker(block_ops: &mut Vec<Op>, marked: bool, op: &str) 
 
 /// An empty marker between two rows of one rewrite. `/PCHard` is a newline that was already in
 /// the text. `/PCSoft` is a wrap and rejoins when the box widens, with `/N` the exact number of
-/// separator characters it consumed (0 for a Chinese, Japanese or Thai word split), so a rejoin restores
+/// separator characters it consumed (0 for a Japanese or Thai word split), so a rejoin restores
 /// what was actually there instead of guessing a single space (#2529). Neither is a paragraph
 /// region, so the lines stay in one scope.
 fn push_row_break_marker(block_ops: &mut Vec<Op>, row_soft: &[bool], row_gap: &[usize], row_index: usize) {

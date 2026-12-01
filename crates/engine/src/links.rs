@@ -1,16 +1,10 @@
-//! Where PdfCraft and the ArtCraft community live on the web. One table, so the Help menu, the
+//! Where SilvaPDF lives on the web. One table, so the Help menu, the
 //! About dialog, the home screen, the CLI and the README agree.
 
 use icu_properties::props::Script;
 use std::path::{Path, PathBuf};
 
-/// The app's name in ArtCraft URLs (`getartcraft.com/apps/{APP}`, `github.com/storytold/{APP}`).
-pub const APP: &str = "pdfcraft";
-
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-pub const WEBSITE: &str = "https://getartcraft.com";
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/pdfcraft";
-pub const GITHUB: &str = "https://github.com/storytold/pdfcraft";
+pub const GITHUB: &str = "https://github.com/silvasilver/silvapdf";
 
 /// A link and the registry command that opens it.
 #[derive(Clone, Copy, Debug)]
@@ -22,19 +16,14 @@ pub struct Link {
     pub icon: &'static str,
 }
 
-/// In the order they are shown. Discord comes first: it is where people get help fastest.
-pub const LINKS: &[Link] = &[
-    Link { command: "help.discord", label: "Join the ArtCraft Discord", url: DISCORD, icon: "messages-square" },
-    Link { command: "help.app_page", label: "PdfCraft web page", url: APP_PAGE, icon: "globe" },
-    Link { command: "help.github", label: "PdfCraft on GitHub", url: GITHUB, icon: "code-xml" },
-    Link { command: "help.website", label: "ArtCraft website", url: WEBSITE, icon: "open" },
-];
+/// In the order they are shown.
+pub const LINKS: &[Link] = &[Link { command: "help.github", label: "SilvaPDF on GitHub", url: GITHUB, icon: "code-xml" }];
 
 pub fn for_command(id: &str) -> Option<&'static Link> {
     LINKS.iter().find(|l| l.command == id)
 }
 
-/// The kinds of address a document may ask PdfCraft to open: web pages and email. Anything
+/// The kinds of address a document may ask SilvaPDF to open: web pages and email. Anything
 /// else (`file:`, `javascript:`, `data:`, `smb:`, app handlers such as `ms-settings:`) is refused,
 /// because the operating system would hand it to whichever program claims it (#90, #91).
 pub const DOCUMENT_SCHEMES: &[&str] = &["https", "http", "mailto"];
@@ -88,8 +77,8 @@ fn hides_text(c: char) -> bool {
 }
 
 /// Check an address that came from a document (a link, a button's URI action or a script's
-/// `app.launchURL`) before PdfCraft offers to open it. Returns the address trimmed of
-/// surrounding whitespace. PdfCraft's own links (Help, About, updates) don't come through here.
+/// `app.launchURL`) before SilvaPDF offers to open it. Returns the address trimmed of
+/// surrounding whitespace. SilvaPDF's own links (Help, About, updates) don't come through here.
 pub fn document_url(raw: &str) -> Result<String, BlockedLink> {
     let url = raw.trim();
     if url.is_empty() {
@@ -275,7 +264,7 @@ const MAIL_DECODE_LAYERS: usize = 8;
 /// argument). The check is repeated after each layer of percent-decoding (KMail decodes names, so
 /// `%61ttach` is `attach`). A word without `=` (`Please attach the invoice`) is fine.
 ///
-/// The address is refused, not stripped of the parameter: PdfCraft never rewrites what a document
+/// The address is refused, not stripped of the parameter: SilvaPDF never rewrites what a document
 /// asks to open, and a stripped address could still be read differently by some email app.
 fn check_mail_parameters(rest: &str) -> Result<(), BlockedLink> {
     let mut text = rest.to_string();
@@ -405,14 +394,14 @@ pub fn display_host(url: &str) -> Option<HostDisplay> {
 }
 
 /// A writing system for comparing the characters of a label. Han characters are written with
-/// Japanese, Korean and Chinese ones, so those three combinations count as one system each
+/// Japanese and Korean ones, so those three combinations count as one system each
 /// (Unicode TR 39's augmented script sets).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Writing {
     Script(Script),
     Japanese,
     Korean,
-    Chinese,
+    Han,
 }
 
 /// The writing systems a character belongs to, or `None` for one shared by all (digits, `-`,
@@ -426,10 +415,10 @@ fn writing_systems(c: char) -> Option<Vec<Writing>> {
         }
         out.push(Writing::Script(s));
         match s {
-            Script::Han => out.extend([Writing::Japanese, Writing::Korean, Writing::Chinese]),
+            Script::Han => out.extend([Writing::Japanese, Writing::Korean, Writing::Han]),
             Script::Hiragana | Script::Katakana => out.push(Writing::Japanese),
             Script::Hangul => out.push(Writing::Korean),
-            Script::Bopomofo => out.push(Writing::Chinese),
+            Script::Bopomofo => out.push(Writing::Han),
             _ => {}
         }
     }
@@ -452,7 +441,7 @@ fn shared_writing(label: &str, skip: impl Fn(&[Writing]) -> bool) -> Option<Vec<
     shared
 }
 
-/// Whether a label mixes writing systems. Latin alongside Japanese, Korean or Chinese is allowed, as
+/// Whether a label mixes writing systems. Latin alongside Japanese or Korean is allowed, as
 /// in Unicode TR 39's "highly restrictive" level (`ソニーstore`).
 fn mixes_scripts(label: &str) -> bool {
     if shared_writing(label, |_| false).is_none_or(|s| !s.is_empty()) {
@@ -460,7 +449,7 @@ fn mixes_scripts(label: &str) -> bool {
     }
     let latin = Writing::Script(Script::Latin);
     let rest = shared_writing(label, |s| s.contains(&latin)).unwrap_or_default();
-    !rest.iter().any(|w| matches!(w, Writing::Japanese | Writing::Korean | Writing::Chinese))
+    !rest.iter().any(|w| matches!(w, Writing::Japanese | Writing::Korean | Writing::Han))
 }
 
 #[cfg(test)]

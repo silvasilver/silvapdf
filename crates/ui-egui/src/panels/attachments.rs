@@ -96,7 +96,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui, cx: &mut BodyCx<'_>
         },
     );
     // A double click opens a PDF in a new tab, as Acrobat opens an attachment; any other file is saved,
-    // since PdfCraft opens only PDFs.
+    // since SilvaPDF opens only PDFs.
     // The row the open context menu belongs to lives in the panel body's memory, not in egui's temp data.
     let menu_slot = cx.id.with("attachment-menu-row");
     for event in &out.events {

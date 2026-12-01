@@ -1,4 +1,4 @@
-//! The interface fonts: PdfCraft's own faces and the craft-fonts input, handed to the framework's
+//! The interface fonts: SilvaPDF's own faces and the craft-fonts input, handed to the framework's
 //! font stack, which orders the scripts, installs the faces and loads installed system fonts on
 //! demand.
 
@@ -134,7 +134,7 @@ mod tests {
 
     #[test]
     fn fallback_faces_share_the_interface_baseline() {
-        // Dancing Script's metrics differ from Inter's the way a Chinese face's do (by 0.044 em),
+        // Dancing Script's metrics differ from Inter's the way a fallback face's can (by 0.044 em),
         // and it has letters Inter doesn't (Ǆ), which egui then takes from it.
         let dancing: &'static [u8] = include_bytes!("../../../assets/fonts/DancingScript.ttf");
         let size = 100.0;

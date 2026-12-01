@@ -2,7 +2,7 @@
 //! subscript; line and paragraph spacing; horizontal scale and character spacing. One framework
 //! `FormatText` panel serves a paragraph being edited (with the fonts already on its page and the
 //! spacing controls) and added text (the page's fonts, installed/loaded fonts, standard families,
-//! size, colour, style, alignment and character spacing). What PdfCraft can't apply yet (lists, or
+//! size, colour, style, alignment and character spacing). What SilvaPDF can't apply yet (lists, or
 //! line and paragraph spacing and scale for added text) is shown disabled and says so
 //! ([`unsupported`]).
 //!

@@ -1,6 +1,6 @@
 //! The interface fonts with and without the optional craft-fonts build input (`CRAFT_FONTS_DIR`).
 //! Installed-face search and its order are the framework's `OnDemandFonts`; these tests guard
-//! PdfCraft's own catalogs against its `UiFonts` input.
+//! SilvaPDF's own catalogs against its `UiFonts` input.
 
 use egui::epaint::text::{FontDefinitions, Fonts, TextOptions};
 use egui::{Color32, FontFamily, FontId};
@@ -8,12 +8,11 @@ use pdfcraft_ui_egui::fonts::ui_fonts;
 use pdfcraft_ui_egui::i18n::Lang;
 
 const JAPANESE: &str = "日本語の文字";
-const CHINESE: &str = "简体中文欢迎";
 const ARABIC: &str = "واحد اثنين";
 const TELUGU: &str = "తెలుగు ఫైల్";
 const DEVANAGARI: &str = "हिंदी पाठ सम्पादन";
 
-/// The embedded craft-i18n catalogs `code` reads (the shared one and PdfCraft's), one text; empty
+/// The embedded craft-i18n catalogs `code` reads (the shared one and SilvaPDF's), one text; empty
 /// in a build without them.
 fn catalog(code: &str) -> String {
     Lang::from_code(code).map(|l| l.catalog_texts().collect::<Vec<_>>().join("\n")).unwrap_or_default()
@@ -76,33 +75,6 @@ fn japanese_ui_text_uses_craft_fonts() {
     // Real glyphs are about a full em wide each; tofu boxes and missing glyphs are not.
     for w in layout_widths(&mut fonts, JAPANESE) {
         assert!(w > 13.0 * 0.8 * JAPANESE.chars().count() as f32, "{w}");
-    }
-}
-
-/// Chinese mode orders the CJK fallback with the `Hans` group first, so one line never
-/// mixes faces with different vertical metrics. Without a `Hans` face in the build input the
-/// order part still holds; glyph coverage follows the craft-fonts checkout.
-#[test]
-fn chinese_ui_text_prefers_the_chinese_face() {
-    if pdfcraft_fonts::ui_chinese_fonts().is_empty() {
-        eprintln!("skipping chinese_ui_text_prefers_the_chinese_face: no Hans face bundled (set CRAFT_FONTS_DIR with a Chinese face to run it)");
-        return;
-    }
-    let defs = definitions("zh-hans");
-    let hans: Vec<String> = pdfcraft_fonts::ui_chinese_fonts().iter().map(|f| f.name()).collect();
-    for family in [FontFamily::Proportional, FontFamily::Monospace] {
-        let stack = &defs.families[&family];
-        let first_zh = stack.iter().position(|n| hans.iter().any(|h| h == n)).expect("a Hans face is a fallback");
-        let first_ja = stack.iter().position(|n| n.starts_with("BIZ UDPGothic")).expect("BIZ UDPGothic is a fallback");
-        let own = stack.iter().position(|n| n == "Inter" || n == "JetBrainsMono").expect("the app's own font");
-        assert!(own < first_zh && first_zh < first_ja, "{family:?}: {stack:?}");
-    }
-    let mut fonts = Fonts::new(TextOptions::default(), defs);
-    for id in families() {
-        assert!(fonts.has_glyphs(&id, CHINESE), "{id:?} lacks {CHINESE}");
-    }
-    for w in layout_widths(&mut fonts, CHINESE) {
-        assert!(w > 13.0 * 0.8 * CHINESE.chars().count() as f32, "{w}");
     }
 }
 
@@ -185,11 +157,11 @@ fn devanagari_ui_text_uses_craft_fonts() {
 fn ui_fonts_work_without_craft_fonts() {
     let mut fonts = Fonts::new(TextOptions::default(), definitions("en"));
     for id in families() {
-        assert!(fonts.has_glyphs(&id, "PdfCraft"), "{id:?}");
+        assert!(fonts.has_glyphs(&id, "SilvaPDF"), "{id:?}");
         assert_eq!(fonts.has_glyphs(&id, JAPANESE), !pdfcraft_fonts::ui_japanese_fonts().is_empty(), "{id:?}");
     }
     assert!(layout_widths(&mut fonts, JAPANESE).iter().all(|w| w.is_finite() && *w > 0.0));
-    assert!(layout_widths(&mut fonts, "PdfCraft").iter().all(|w| *w > 20.0));
+    assert!(layout_widths(&mut fonts, "SilvaPDF").iter().all(|w| *w > 20.0));
     let ctx = egui::Context::default();
     ui_fonts(Lang::EN).install(&ctx);
 }

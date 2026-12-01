@@ -20,8 +20,8 @@ mod shaping;
 pub mod source_shaping;
 pub use craft::{
     CRAFT_FONTS, EmbeddedFace, SHIPPORI_MINCHO, document_arabic_font, document_devanagari_font, document_hebrew_font, document_japanese_font,
-    document_japanese_font_for_style, document_japanese_fonts_for_style, document_latin_fonts, document_thai_font, ui_arabic_fonts, ui_chinese_fonts,
-    ui_cjk_fonts, ui_devanagari_fonts, ui_hebrew_fonts, ui_japanese_fonts, ui_telugu_fonts, ui_thai_fonts,
+    document_japanese_font_for_style, document_japanese_fonts_for_style, document_latin_fonts, document_thai_font, ui_arabic_fonts,
+    ui_devanagari_fonts, ui_hebrew_fonts, ui_japanese_fonts, ui_telugu_fonts, ui_thai_fonts,
 };
 pub use craft_pdf::fonts::{
     Std14, Std14Match, UnicodeCMap, encodings, first_non_win_ansi, fits_win_ansi, win_ansi, win_ansi_byte, win_ansi_char, win_ansi_encodable,
@@ -153,7 +153,7 @@ pub fn wrap_with(text: &str, size: f64, width: f64, measure: impl Fn(&str, f64) 
 
 /// The first character of `s` the standard fonts (Helvetica and the rest of the standard 14, in
 /// WinAnsiEncoding) can't draw, so that a generated appearance would show it as `?`. Line breaks
-/// don't count: appearances lay lines out themselves. PdfCraft refuses such text with
+/// don't count: appearances lay lines out themselves. SilvaPDF refuses such text with
 /// [`undrawable_message`] instead of writing `?` (app-agents.md rule 13: never lose work silently).
 pub fn first_undrawable(s: &str) -> Option<char> {
     s.chars().find(|c| !matches!(c, '\n' | '\r') && !win_ansi_encodable(*c))
@@ -170,14 +170,14 @@ pub fn undrawable_message(what: &str, c: char) -> String {
     )
 }
 
-/// The private key on an annotation (a comment or a form field's widget) whose appearance PdfCraft
+/// The private key on an annotation (a comment or a form field's widget) whose appearance SilvaPDF
 /// drew with `?` in place of characters its fonts can't draw: a text string holding the first
 /// such character. The text itself (a field's `/V`, a comment's `/Contents`) is stored as typed;
 /// the mark lets flattening refuse to make that `?` permanent, lets an edit report it, and tells
 /// such an appearance apart from one another program drew with a font that has those characters.
 pub const UNDRAWN_MARK: &[u8] = b"PCUndrawn";
 
-/// The character [`UNDRAWN_MARK`] records on `d`, if PdfCraft drew its appearance with `?`.
+/// The character [`UNDRAWN_MARK`] records on `d`, if SilvaPDF drew its appearance with `?`.
 pub fn undrawn_mark(d: &pdfcraft_cos::Dict) -> Option<char> {
     d.get(UNDRAWN_MARK).and_then(pdfcraft_cos::Object::as_string).and_then(|s| s.to_text().chars().next())
 }

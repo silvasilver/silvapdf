@@ -99,7 +99,7 @@ the driver exposes only document-level duplex, and validates the retained bindin
 ([craft-libs #411](https://github.com/storytold/craft-libs/pull/411)).
 
 Before a job reaches the Windows spooler, every embedded TrueType or OpenType program is
-renamed `PdfCraftPrint<n>` in its `name` table and in the PDF (`/BaseFont`, `/FontName`; a
+renamed `SilvaPDFPrint<n>` in its `name` table and in the PDF (`/BaseFont`, `/FontName`; a
 subset keeps its tag). Windows otherwise draws a subset's renumbered glyphs with the installed
 font of the same name, so ReportLab's Arial subsets printed as shifted letters (#3132). Glyphs,
 encodings and `/ToUnicode` are unchanged, and CUPS and Save as PDF get the PDF as it was. A

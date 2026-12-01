@@ -90,7 +90,7 @@ fn harness_on_files(files: std::sync::Arc<ScriptedFiles>, setup: impl FnOnce(&mu
     let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
         crate::support::install_runtime(&cc.egui_ctx);
         {
-            let info = AppInfo { id: "pdfcraft", name: "PdfCraft", version: env!("CARGO_PKG_VERSION") };
+            let info = AppInfo { id: "pdfcraft", name: "SilvaPDF", version: env!("CARGO_PKG_VERSION") };
             let host = Host::builder(info).files(files).build();
             let mut app = PdfCraftApp::with_host(std::sync::Arc::new(host), crate::control::services());
             app.set_option(&egui::Context::default(), "language", "en").unwrap();
@@ -3866,7 +3866,7 @@ trailer << /Root 1 0 R >>
 /// A Replace Text proposal: a strikeout and a caret grouped by `/IRT` and `/RT /Group`, with the
 /// pop-up `open`. `caret_first` writes the caret as the group's primary, holding the replacement,
 /// with the strikeout grouped under it; otherwise the strikeout is the primary and the
-/// replacement is on the caret grouped under it, as PdfCraft used to write it.
+/// replacement is on the caret grouped under it, as SilvaPDF used to write it.
 fn replace_text_pdf(caret_first: bool, open: bool) -> Vec<u8> {
     let primary = if caret_first { 4 } else { 5 };
     let strike = format!(

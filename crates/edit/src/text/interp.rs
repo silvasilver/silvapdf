@@ -486,7 +486,7 @@ pub(super) struct Shown {
     pub(super) soft_break: bool,
     pub(super) hard_break: bool,
     /// The `/N` a `/PCSoft` marker carried: how many separator characters the wrap consumed (0
-    /// for a Chinese/Japanese word split). Meaningless unless `soft_break` is set; 1 for a
+    /// for a Japanese word split). Meaningless unless `soft_break` is set; 1 for a
     /// `/PCSoft` with no `/N` (a file saved before this was tracked, or by another writer),
     /// matching the single space a rejoin always used before #2529.
     pub(super) soft_gap: usize,

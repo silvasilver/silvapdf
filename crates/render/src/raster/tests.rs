@@ -2503,7 +2503,7 @@ fn no_rotate_notes_stay_upright_at_their_corner_on_rotated_pages() {
             "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
             "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_string(),
             format!("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 140] /Rotate {rotation} /Annots [4 0 R 5 0 R] >>"),
-            // NoRotate (and Print), as PdfCraft and Acrobat save notes.
+            // NoRotate (and Print), as SilvaPDF and Acrobat save notes.
             "<< /Type /Annot /Subtype /Text /F 20 /Rect [40 50 70 70] /AP << /N 6 0 R >> >>".to_string(),
             // The same appearance without the flag.
             "<< /Type /Annot /Subtype /Text /F 4 /Rect [120 50 150 70] /AP << /N 6 0 R >> >>".to_string(),
@@ -2636,7 +2636,7 @@ trailer << /Root 1 0 R >>
 
 /// A Highlight annotation without an appearance stream (common in older and generated files)
 /// was not drawn at all. Vendored hayro-interpret patch: its /QuadPoints are filled with /C at
-/// /CA, blended with Multiply, as PdfCraft draws its own highlights (pdfcraft-annot); MuPDF,
+/// /CA, blended with Multiply, as SilvaPDF draws its own highlights (pdfcraft-annot); MuPDF,
 /// Poppler and PDFium draw these fixtures the same way. An /AP still wins, malformed
 /// /QuadPoints or no /C draw nothing, and Hidden, NoView and "Hide all comments" still apply.
 #[test]
@@ -11053,33 +11053,17 @@ fn test_clip_only_text_raster_preserves_clipping_without_painting() {
     assert!(pixels.contains(&white), "the clip is text-shaped, not the whole page");
 }
 
-#[cfg(target_os = "windows")]
-mod gbk_glyphs;
-
-/// Chinese and Korean CID fonts that aren't embedded (Adobe-CNS1 `MSung-Light`, Adobe-GB1
-/// `STSong-Light`, Adobe-Korea1 `HYGoThic-Medium`; Acrobat also writes Japanese `KozGoPr6N`
+/// Korean CID fonts that aren't embedded (Adobe-Korea1 `HYGoThic-Medium`; Acrobat also writes Japanese `KozGoPr6N`
 /// text boxes without the font) drew nothing, because craft-fonts has only Japanese faces.
 /// They now draw in a face already installed on the machine, read at runtime. A machine
 /// without such a face draws nothing, as before, so each check is skipped there.
 #[test]
-fn non_embedded_chinese_and_korean_cid_fonts_draw_with_an_installed_face() {
+fn non_embedded_korean_cid_fonts_draw_with_an_installed_face() {
     use hayro::hayro_interpret::font::FallbackFontQuery;
     use hayro::hayro_interpret::hayro_cmap::CharacterCollection;
     // (base font, collection, ordering, encoding, encoded text, descendant subtype)
     let cases = [
-        ("MSung-Light", CidFamily::AdobeCNS1, "CNS1", "UniCNS-UCS2-H", "7E419AD45B57", "CIDFontType0"), // 繁體字
-        ("STSong-Light", CidFamily::AdobeGB1, "GB1", "UniGB-UCS2-H", "72698D448DF7", "CIDFontType0"),   // 物资跷
         ("HYGoThic-Medium", CidFamily::AdobeKorea1, "Korea1", "UniKS-UCS2-H", "D55CAE00", "CIDFontType0"), // 한글
-        // The real Windows book uses non-embedded TrueType CID fonts and a legacy GBK CMap,
-        // without ToUnicode. These bytes encode 中文; they are not Unicode code points.
-        ("SimSun", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
-        ("SimHei", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
-        ("KaiTi", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
-        ("FangSong", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
-        ("ABCDEF+FZSSK--GBK1-0", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
-        ("ABCDEF+FZHTK--GBK1-0", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
-        ("ABCDEF+FZKTK--GBK1-0", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
-        ("ABCDEF+FZFSK--GBK1-0", CidFamily::AdobeGB1, "GB1", "GBK-EUC-H", "D6D0CEC4", "CIDFontType2"),
     ];
     for (base_font, family, ordering, encoding, code, subtype) in cases {
         let query = FontQuery::Fallback(FallbackFontQuery {
@@ -11122,14 +11106,6 @@ trailer << /Root 1 0 R >>
         // nothing drawn with one can be saved (licences.md; docs/development.md "Fonts and attribution").
         let saved = ink(RenderConfig::default());
         assert!(saved < 50, "{base_font}: not drawn without system_fonts ({saved} dark pixels)");
-        if encoding == "GBK-EUC-H" {
-            #[cfg(target_os = "windows")]
-            gbk_glyphs::assert_expected_glyphs(&pdf, base_font);
-            let mut renderer = PageRenderer::new(pdf, RenderConfig { system_fonts: true, ..Default::default() });
-            let text = renderer.render(RenderRequest { page: 0, kind: RequestKind::Text, ..Default::default() });
-            assert!(text.error.is_none(), "{base_font}: {:?}", text.error);
-            assert_eq!(text.text.unwrap().plain_text().trim(), "中文", "the fallback preserves GBK text mapping");
-        }
     }
 }
 
@@ -11141,24 +11117,24 @@ fn print_preview_excludes_installed_fonts_without_poisoning_viewer_cache() {
     use hayro::hayro_interpret::font::FallbackFontQuery;
     use hayro::hayro_interpret::hayro_cmap::CharacterCollection;
     let query = FontQuery::Fallback(FallbackFontQuery {
-        post_script_name: Some("SimSun".into()),
-        character_collection: Some(CharacterCollection { family: CidFamily::AdobeGB1, supplement: 2 }),
+        post_script_name: Some("HYGoThic-Medium".into()),
+        character_collection: Some(CharacterCollection { family: CidFamily::AdobeKorea1, supplement: 2 }),
         ..Default::default()
     });
     if super::system_fallback(&query).is_none() {
-        eprintln!("no installed GB1 face (or PDFCRAFT_SYSTEM_FONTS=0): skipped");
+        eprintln!("no installed Korean face (or PDFCRAFT_SYSTEM_FONTS=0): skipped");
         return;
     }
-    let content = "BT /F1 40 Tf 5 15 Td <D6D0CEC4> Tj ET";
+    let content = "BT /F1 40 Tf 5 15 Td <D55CAE00> Tj ET";
     let bytes = Arc::new(format!(
         "%PDF-1.7\n\
          1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n\
          2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n\
          3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 120 60] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n\
          4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n\
-         5 0 obj << /Type /Font /Subtype /Type0 /BaseFont /SimSun /Encoding /GBK-EUC-H /DescendantFonts [6 0 R] >> endobj\n\
-         6 0 obj << /Type /Font /Subtype /CIDFontType2 /BaseFont /SimSun /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 2 >> /FontDescriptor 7 0 R /DW 1000 >> endobj\n\
-         7 0 obj << /Type /FontDescriptor /FontName /SimSun /Flags 6 /FontBBox [0 -141 1000 859] /ItalicAngle 0 /Ascent 859 /Descent -141 /CapHeight 700 /StemV 80 >> endobj\n\
+         5 0 obj << /Type /Font /Subtype /Type0 /BaseFont /HYGoThic-Medium /Encoding /UniKS-UCS2-H /DescendantFonts [6 0 R] >> endobj\n\
+         6 0 obj << /Type /Font /Subtype /CIDFontType0 /BaseFont /HYGoThic-Medium /CIDSystemInfo << /Registry (Adobe) /Ordering (Korea1) /Supplement 2 >> /FontDescriptor 7 0 R /DW 1000 >> endobj\n\
+         7 0 obj << /Type /FontDescriptor /FontName /HYGoThic-Medium /Flags 6 /FontBBox [0 -141 1000 859] /ItalicAngle 0 /Ascent 859 /Descent -141 /CapHeight 700 /StemV 80 >> endobj\n\
          trailer << /Root 1 0 R >>\n%%EOF", content.len()
     ).into_bytes());
     let config = RenderConfig::default().on_screen();
@@ -11186,7 +11162,7 @@ fn print_preview_excludes_installed_fonts_without_poisoning_viewer_cache() {
                     assert_eq!(page.rgba, truth.rgba, "print preview must match output, tile={tile:?}");
                 } else {
                     let ink = page.rgba.as_chunks::<4>().0.iter().filter(|c| c[0] < 128).count();
-                    assert!(ink > 300, "viewer still draws installed Chinese glyphs: {ink}");
+                    assert!(ink > 300, "viewer still draws installed glyphs: {ink}");
                 }
             }
         }

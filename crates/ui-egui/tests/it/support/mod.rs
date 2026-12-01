@@ -101,7 +101,7 @@ pub fn services(clipboard: RecordingClipboard) -> AppServices {
 }
 
 fn app_info() -> AppInfo {
-    AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }
+    AppInfo { id: "pdfcraft", name: "SilvaPDF", version: "0" }
 }
 
 /// A host whose threads run its jobs and whose pickers answer Cancelled.
@@ -268,7 +268,7 @@ pub fn outside_menus<'h>(h: &'h Harness<'static, PdfCraftApp>, label: &str) -> e
 
 /// Whether the test `name` must skip because the interface fonts lack a glyph for a character it
 /// draws: one in `text` or in the catalog of the interface `language`. egui 0.37 test harnesses
-/// panic on a missing glyph, and Japanese, Chinese and Thai faces come only from the optional
+/// panic on a missing glyph, and Japanese and Thai faces come only from the optional
 /// craft-fonts build input or a face installed on this machine. Prints the skip line.
 ///
 /// The fonts are the interface stack of `language`, which already holds the language's faces.

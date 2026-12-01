@@ -801,7 +801,7 @@ impl LineWriter<'_> {
 
     /// Writes one wrapped line of its logical draft row, returning its underline (x0, x1, y) in text space. `wrap`: whether
     /// this line continues the previous one because a word did not fit, and, when it does, how
-    /// many separator characters the wrap consumed (0 for a Chinese/Japanese word split).
+    /// many separator characters the wrap consumed (0 for a Japanese word split).
     fn write_line(
         &self,
         index: usize,
@@ -824,7 +824,7 @@ impl LineWriter<'_> {
         if index > 0 {
             // Inside this text object, so the marker starts and ends here. `/PCHard` is a newline
             // that was already in the text. `/PCSoft` rejoins when the box widens, with `/N` the
-            // exact number of separator characters the wrap consumed (0 for a Chinese/Japanese
+            // exact number of separator characters the wrap consumed (0 for a Japanese
             // word split), so a rejoin restores what was actually there instead of guessing a
             // single space and silently dropping the rest of a typed run (#2529).
             if soft {

@@ -56,7 +56,7 @@ pub struct PageImage {
 }
 
 impl PageImage {
-    /// Whether an active clip was written by PdfCraft's image crop tool.
+    /// Whether an active clip was written by SilvaPDF's image crop tool.
     pub fn has_editor_crop(&self) -> bool {
         self.clips.iter().any(|clip| clip.app_crop)
     }
@@ -2456,7 +2456,7 @@ fn app_crop_ranges(ops: &[Op], start: usize, target: usize) -> Vec<std::ops::Ran
     ranges
 }
 
-/// Remove only crops written by PdfCraft, preserving the document author's clipping paths.
+/// Remove only crops written by SilvaPDF, preserving the document author's clipping paths.
 fn remove_image_crop(doc: &mut Document, p: &pdfcraft_model::Page, all: &[ContentStream], img: &PageImage) -> Result<(), EditError> {
     let pieces = joined(all);
     let ops = pieces.parse().ops;
@@ -2468,15 +2468,15 @@ fn remove_image_crop(doc: &mut Document, p: &pdfcraft_model::Page, all: &[Conten
     let crops_there = crops(crate::text::first_op_after_damage(all, &pieces, &ops))?;
     if crops_there.is_empty() {
         // A crop in a scope that closes past a stream not read whole may clip what that stream draws.
-        // Enumeration can also see a PdfCraft crop marker whose path (`W q Q n`, for example)
+        // Enumeration can also see a SilvaPDF crop marker whose path (`W q Q n`, for example)
         // scope detection does not treat as a removable crop; say it cannot be removed rather
         // than that no crop exists.
         return Err(EditError::Invalid(if !crops(ops.len())?.is_empty() {
             "the image's crop may also clip what a content stream that is damaged or can't be decoded draws, so it isn't removed".into()
         } else if img.has_editor_crop() {
-            "the image's PdfCraft crop cannot be safely removed from its current scope".into()
+            "the image's SilvaPDF crop cannot be safely removed from its current scope".into()
         } else {
-            "the image has no PdfCraft crop to remove".into()
+            "the image has no SilvaPDF crop to remove".into()
         }));
     }
     let crops = crops_there;

@@ -17,23 +17,27 @@ function Get-CraftFontNoticeRow([string] $rootPath, [string] $manifest, [string]
   return @{ Family = $family; Notice = Get-Item -LiteralPath $notice }
 }
 
-# Validate every declared native font notice before either Windows package is created.
-# Checking all declared faces is deliberately conservative: size-capped faces may not be embedded.
-function Get-CraftFontNotices([string] $FontRoot, [bool] $RequireChinese = $false) {
+# The CJK rule of crates/fonts/src/cjk_scripts.rs: these families are embedded whole, any other
+# CJK face only up to the cap. A face the build leaves out needs no notice in the package.
+$CraftWholeCjkFamilies = @('Shippori Mincho', 'BIZ UDPGothic', 'BIZ UDMincho')
+$CraftCjkScripts = @('Hani', 'Hans', 'Hant', 'Jpan', 'Kore', 'Hang')
+$CraftMaxOtherCjkBytes = 4MB
+
+# Validate the notice of every font the build embeds before either Windows package is created.
+function Get-CraftFontNotices([string] $FontRoot) {
   $rootPath = (Resolve-Path -LiteralPath $FontRoot).Path
   $notices = @{}
-  foreach ($name in 'manifest.txt', 'simplified-chinese-manifest.txt') {
-    $manifest = Join-Path $rootPath "fonts/$name"
-    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
-      if ($name -eq 'manifest.txt' -or $RequireChinese) { throw "Missing font manifest: $manifest" }
-      continue
-    }
-    foreach ($line in Get-Content -LiteralPath $manifest) {
-      $line = $line.Trim()
-      if (-not $line -or $line.StartsWith('#')) { continue }
-      $entry = Get-CraftFontNoticeRow $rootPath $manifest $line
-      $notices[$entry.Family] = $entry.Notice
-    }
+  $manifest = Join-Path $rootPath 'fonts/manifest.txt'
+  if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw "Missing font manifest: $manifest" }
+  foreach ($line in Get-Content -LiteralPath $manifest) {
+    $line = $line.Trim()
+    if (-not $line -or $line.StartsWith('#')) { continue }
+    $entry = Get-CraftFontNoticeRow $rootPath $manifest $line
+    $fields = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
+    $cjk = @($fields[3] -split ',' | ForEach-Object { ($_.Trim() -split '-')[0] } | Where-Object { $_ -in $CraftCjkScripts }).Count -gt 0
+    $face = Join-Path $rootPath $fields[2]
+    if ($cjk -and $fields[0] -notin $CraftWholeCjkFamilies -and (Test-Path -LiteralPath $face -PathType Leaf) -and (Get-Item -LiteralPath $face).Length -gt $CraftMaxOtherCjkBytes) { continue }
+    $notices[$entry.Family] = $entry.Notice
   }
   if ($notices.Count -eq 0) { throw "No declared font notices in $rootPath" }
   foreach ($family in @($notices.Keys | Sort-Object)) { $notices[$family] }

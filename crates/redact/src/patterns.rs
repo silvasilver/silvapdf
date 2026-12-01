@@ -200,7 +200,7 @@ fn phone(s: &[char], i: usize) -> Option<usize> {
     ok.then_some(end - i)
 }
 
-/// Scripts written without spaces between words (Chinese, Japanese, Korean, Thai, …): text in
+/// Scripts written without spaces between words (Japanese, Korean, Thai, …): text in
 /// them often runs straight into an address, so their letters never count as part of one.
 fn spaceless(c: char) -> bool {
     matches!(

@@ -140,7 +140,7 @@ pub struct TextLine {
     /// This line starts after a break a rewrite kept on purpose (`/PCHard`).
     hard_break: bool,
     /// When `soft_break`: the exact number of separator characters the wrap consumed (0 for a
-    /// Chinese/Japanese word split), from `/PCSoft`'s `/N`; 1 when the marker carried none
+    /// Japanese word split), from `/PCSoft`'s `/N`; 1 when the marker carried none
     /// (#2529). Meaningless otherwise.
     soft_gap: usize,
     /// The `/PCEdLine` marked-content sequence a replacement mixing fonts wrote the line in
@@ -315,7 +315,7 @@ mod tests {
     }
 
     /// #2529: a run of spaces that happens to fall at a wrap point is recorded exactly, not
-    /// assumed to be one space; a Chinese/Japanese word split, which has no space of its own,
+    /// assumed to be one space; a Japanese word split, which has no space of its own,
     /// is recorded as none.
     #[test]
     fn a_wrap_records_how_many_spaces_it_consumed() {

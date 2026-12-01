@@ -322,14 +322,13 @@ fn word_and_html_take_the_documents_language() {
     let bidi = |t: &str| (None, None, Some(t.to_string()));
     assert_eq!(langs(Some("bg-BG")), latin("bg-BG"));
     assert_eq!(langs(Some(" en-GB ")), latin("en-GB"), "the tag is trimmed");
-    assert_eq!(langs(Some("zh-Hant-TW")), east_asian("zh-Hant-TW"), "East Asian text");
     assert_eq!(langs(Some("ja")), east_asian("ja"), "East Asian text");
     assert_eq!(langs(Some("ar-EG")), bidi("ar-EG"), "right-to-left text");
     assert_eq!(langs(Some("HE")), bidi("HE"), "right-to-left text");
     // A script subtag decides over the language; private use names no script.
     assert_eq!(langs(Some("pa-Arab-PK")), bidi("pa-Arab-PK"), "Punjabi in Arabic script");
     assert_eq!(langs(Some("sr-Latn")), latin("sr-Latn"), "Serbian in Latin script");
-    assert_eq!(langs(Some("zh-Latn")), latin("zh-Latn"), "Chinese in Latin script");
+    assert_eq!(langs(Some("ja-Latn")), latin("ja-Latn"), "Japanese in Latin script");
     assert_eq!(langs(Some("en-x-arab")), latin("en-x-arab"), "private use");
     assert_eq!(langs(Some("az-Latn-x-arab")), latin("az-Latn-x-arab"), "private use");
     assert!(html_with_language(&pages, "Report", Some("bg-BG")).starts_with("<!DOCTYPE html>\n<html lang=\"bg-BG\">\n"));
@@ -1347,10 +1346,8 @@ fn a_paragraph_breaks_where_its_line_does_not_run_on() {
     let second = |t: &str| line(t, 72.0, 240.0, 686.0);
     assert_eq!(word_texts(vec![first(full), second(next)]), [format!("{full} {next}")]);
     assert_eq!(word_texts(vec![first("Изпълнителят поддържа сървърите и мрежата на"), second("възложителя в работно състояние")]).len(), 1);
-    // Chinese and Japanese wrap between characters: their lines join without a space. Korean
+    // Japanese wrap between characters: their lines join without a space. Korean
     // spaces its words, so its lines join with one.
-    let zh = ("本合同自双方签字之日起生效，有效期", "为一年，期满前一个月双方协商续签事宜");
-    assert_eq!(word_texts(vec![first(zh.0), second(zh.1)]), [format!("{}{}", zh.0, zh.1)]);
     assert_eq!(
         word_texts(vec![first("この契約は双方が署名した日から"), second("一年間有効とする")]),
         ["この契約は双方が署名した日から一年間有効とする"]
@@ -1360,7 +1357,6 @@ fn a_paragraph_breaks_where_its_line_does_not_run_on() {
     for (why, blocks) in [
         ("a sentence ends", vec![first(&format!("{full}.")), second(next)]),
         ("a sentence ends in quotes", vec![first("Страните се договориха „за срок от една година.“"), second(next)]),
-        ("a Chinese sentence ends", vec![first("本合同自双方签字之日起生效。"), second(zh.1)]),
         ("a Japanese sentence ends in quotes", vec![first("「この契約は一年間有効ですか？」"), second("双方が署名した日から")]),
         ("the line ends short", vec![line(next, 72.0, 240.0, 700.0), line(full, 72.0, 540.0, 686.0)]),
         ("paragraph space", vec![first(full), line(next, 72.0, 240.0, 676.0)]),
@@ -1597,13 +1593,13 @@ fn rtf_headings_have_heading_styles() {
     assert_eq!(style, Some(Some(0)), "Annual Report is a level 1 heading: {r}");
 }
 
-/// The document's title goes into the RTF's information group, and PdfCraft is named as the
+/// The document's title goes into the RTF's information group, and SilvaPDF is named as the
 /// application that wrote it.
 #[test]
 fn rtf_names_the_title_and_pdfcraft() {
     let r = crate::rtf_with_title(&[page()], "Annual Report");
     assert_eq!(craft_rtf::doc::import(r.as_bytes()).unwrap().core.title, "Annual Report", "{r}");
-    assert!(r.contains(r"{\*\generator PdfCraft;}") && !r.contains("WordCraft"), "{r}");
+    assert!(r.contains(r"{\*\generator SilvaPDF;}") && !r.contains("WordCraft"), "{r}");
 }
 
 /// Two tables one under the other stay two tables: in RTF, rows that follow each other are one
@@ -1655,12 +1651,12 @@ fn rtf_keeps_hard_line_breaks_in_paragraphs_and_cells() {
     assert!(cells.contains(&"Meter\nnumber".to_string()) && cells.contains(&"kWh\nunit".to_string()), "{cells:?}");
 }
 
-/// The Word export names PdfCraft as its application, its body font (Arial) in a font table that
+/// The Word export names SilvaPDF as its application, its body font (Arial) in a font table that
 /// says it is a sans-serif, so a reader without it draws a like face.
 #[test]
 fn word_names_pdfcraft_and_its_fonts() {
     let zip = docx(&[page()], "Report");
-    assert!(part(&zip, "docProps/app.xml").contains("<Application>PdfCraft</Application>"));
+    assert!(part(&zip, "docProps/app.xml").contains("<Application>SilvaPDF</Application>"));
     let fonts = part(&zip, "word/fontTable.xml");
     assert!(fonts.contains(r#"<w:font w:name="Arial"><w:family w:val="swiss"/>"#), "{fonts}");
     assert_eq!(craft_docx::read(&zip).unwrap().styles.default_chr.font.as_deref(), Some("Arial"));

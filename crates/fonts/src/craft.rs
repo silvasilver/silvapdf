@@ -1,6 +1,6 @@
 //! Fonts from the optional craft-fonts build input (<https://github.com/storytold/craft-fonts>).
 //!
-//! `build.rs` embeds every font in craft-fonts' manifest when PdfCraft is built with
+//! `build.rs` embeds every font in craft-fonts' manifest when SilvaPDF is built with
 //! `CRAFT_FONTS_DIR=<checkout>`; otherwise [`CRAFT_FONTS`] is empty and everything here returns
 //! nothing. Callers must work either way.
 
@@ -17,13 +17,6 @@ pub fn ui_japanese_fonts() -> Vec<&'static EmbeddedFace> {
     // Stable: manifest order within each group.
     fonts.sort_by_key(|f| f.family != "BIZ UDPGothic");
     fonts
-}
-
-/// The `Hans` craft-fonts faces for Simplified Chinese interface text, in manifest order.
-/// Empty when built without craft-fonts (Chinese text then shows the font system's
-/// replacement glyph, the same degraded mode as Japanese without craft-fonts).
-pub fn ui_chinese_fonts() -> Vec<&'static EmbeddedFace> {
-    CRAFT_FONTS.iter().filter(|f| f.has_script("Hans")).collect()
 }
 
 /// The `Arab` craft-fonts faces for Arabic-script interface text (file names, document titles),
@@ -89,28 +82,6 @@ fn hebrew_face(faces: &[EmbeddedFace], bold: bool) -> Option<&EmbeddedFace> {
     let hebr = || faces.iter().filter(|f| f.has_script("Hebr"));
     let style = if bold { "Bold" } else { "Regular" };
     hebr().find(|f| f.style == style).or_else(|| hebr().find(|f| f.style == "Regular")).or_else(|| hebr().next())
-}
-
-/// Interface CJK faces in fallback order for the UI language: Simplified Chinese first when
-/// `prefer_hans`, otherwise Japanese first (the historical default).
-///
-/// The order matters beyond glyph shapes. egui renders each character with the FIRST face that
-/// has its glyph, so with Japanese first a Simplified-only character (e.g. U+6B22 欢, absent
-/// from Japanese faces) lands in a different face than its neighbours; the mixed vertical
-/// metrics then sink it below the line. Preferring the UI language's face keeps one line in
-/// one face with one baseline.
-pub fn ui_cjk_fonts(prefer_hans: bool) -> Vec<&'static EmbeddedFace> {
-    order_cjk(CRAFT_FONTS.iter(), prefer_hans)
-}
-
-fn order_cjk<'a>(faces: impl IntoIterator<Item = &'a EmbeddedFace>, prefer_hans: bool) -> Vec<&'a EmbeddedFace> {
-    let mut out: Vec<&'a EmbeddedFace> = faces.into_iter().filter(|f| f.has_script("Hans") || f.has_script("Jpan")).collect();
-    let first = if prefer_hans { "Hans" } else { "Jpan" };
-    // The preferred script's faces first (a face covering both counts as preferred); within each
-    // group the Japanese UI face (BIZ UDPGothic, not a serif) leads, otherwise manifest order
-    // (the sort is stable).
-    out.sort_by_key(|f| (!f.has_script(first), f.family != "BIZ UDPGothic"));
-    out
 }
 
 /// The face for Japanese text written into PDFs (serif document text): Shippori Mincho, then
@@ -217,40 +188,12 @@ const fn find(family: &str, style: &str) -> Option<&'static [u8]> {
 }
 
 /// Shippori Mincho Regular from craft-fonts, the preferred face for Japanese document text.
-/// `None` when PdfCraft was built without craft-fonts.
+/// `None` when SilvaPDF was built without craft-fonts.
 pub static SHIPPORI_MINCHO: Option<&[u8]> = find("Shippori Mincho", "Regular");
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn cjk_fallback_order_follows_the_ui_language() {
-        // Synthetic faces: order_cjk must not depend on the real build input.
-        static BYTES: &[u8] = b"fake";
-        static LATN: &[&str] = &["Latn"];
-        static JPAN_LATN: &[&str] = &["Jpan", "Latn"];
-        static HANS_LATN: &[&str] = &["Hans", "Latn"];
-        let biz_bold = EmbeddedFace { family: "BIZ UDPGothic", style: "Bold", scripts: JPAN_LATN, index: 0, bytes: BYTES, role: None };
-        let biz = EmbeddedFace { family: "BIZ UDPGothic", style: "Regular", scripts: JPAN_LATN, index: 0, bytes: BYTES, role: None };
-        let hans = EmbeddedFace { family: "FakeHans", style: "Regular", scripts: HANS_LATN, index: 0, bytes: BYTES, role: None };
-        let inter = EmbeddedFace { family: "Inter", style: "Regular", scripts: LATN, index: 0, bytes: BYTES, role: None };
-        let faces = [biz_bold, biz, hans, inter];
-        // Chinese mode: the Hans group first (manifest order), then Japanese.
-        let zh: Vec<&str> = order_cjk([&faces[0], &faces[2], &faces[1]], true).iter().map(|f| f.family).collect();
-        assert_eq!(zh, ["FakeHans", "BIZ UDPGothic", "BIZ UDPGothic"]);
-        // Japanese mode keeps the historical default: the Japanese UI face first.
-        let ja: Vec<&str> = order_cjk([&faces[0], &faces[2], &faces[1]], false).iter().map(|f| f.family).collect();
-        assert_eq!(ja, ["BIZ UDPGothic", "BIZ UDPGothic", "FakeHans"]);
-        // Latin-only faces are never interface CJK fallbacks.
-        assert!(order_cjk(&faces, true).iter().all(|f| f.has_script("Hans") || f.has_script("Jpan")));
-        // A serif listed first in the manifest never leads the Japanese group, in either mode.
-        let mincho = EmbeddedFace { family: "Shippori Mincho", style: "Regular", scripts: JPAN_LATN, index: 0, bytes: BYTES, role: None };
-        let zh: Vec<&str> = order_cjk([&mincho, &faces[2], &faces[1]], true).iter().map(|f| f.family).collect();
-        assert_eq!(zh, ["FakeHans", "BIZ UDPGothic", "Shippori Mincho"]);
-        let ja: Vec<&str> = order_cjk([&mincho, &faces[2], &faces[1]], false).iter().map(|f| f.family).collect();
-        assert_eq!(ja, ["BIZ UDPGothic", "Shippori Mincho", "FakeHans"]);
-    }
 
     #[test]
     fn document_faces_match_style_without_inventing_missing_weights() {
@@ -287,8 +230,6 @@ mod tests {
         let faces = [naskh, biz, kufi];
         let ar: Vec<&str> = arabic(&faces).iter().map(|f| f.family).collect();
         assert_eq!(ar, ["FakeNaskh", "FakeKufi"]);
-        // An Arabic face is never a CJK fallback, and the other way round.
-        assert!(order_cjk(&faces, false).iter().all(|f| f.family == "BIZ UDPGothic"));
         assert_eq!(ui_arabic_fonts().len(), CRAFT_FONTS.iter().filter(|f| f.has_script("Arab")).count());
     }
 
@@ -310,24 +251,19 @@ mod tests {
     }
 
     /// `build.rs` embeds the Japanese CJK faces whole and any other CJK face only up to
-    /// `MAX_OTHER_CJK_BYTES` (the explicitly pinned native-only LXGW UI fallback has a separate
-    /// 16 MiB cap), so a checkout with a large Chinese or Korean face (craft-fonts has the
-    /// 16.4 MB Noto Sans CJK SC) leaves it out. The four Japanese faces of the pinned craft-fonts
-    /// are 24.1 MB.
+    /// `MAX_OTHER_CJK_BYTES`, so a checkout with a larger face leaves it out. The four Japanese
+    /// faces of the pinned craft-fonts are 24.1 MB.
     #[test]
     fn cjk_faces_follow_the_size_rule() {
-        use crate::cjk_scripts::{MAX_NATIVE_UI_CJK_BYTES, MAX_OTHER_CJK_BYTES, NATIVE_UI_CJK_FAMILIES, WHOLE_CJK_FAMILIES, is_cjk_script};
-        // A tag can carry a region after the code: craft-fonts tags Noto Sans HK UI `Hant-HK`.
-        assert!(["Hant-HK", "Hans", "Jpan", "Hang"].iter().all(|s| is_cjk_script(s)));
+        use crate::cjk_scripts::{MAX_OTHER_CJK_BYTES, WHOLE_CJK_FAMILIES, is_cjk_script};
+        // A tag can carry a region after the code.
+        assert!(["Jpan-JP", "Jpan", "Hang"].iter().all(|s| is_cjk_script(s)));
         assert!(!["Latn", "Arab", "Hebr"].iter().any(|s| is_cjk_script(s)));
         let cjk = CRAFT_FONTS.iter().filter(|f| f.scripts.iter().any(|s| is_cjk_script(s)));
         let (whole, other): (Vec<&EmbeddedFace>, Vec<&EmbeddedFace>) = cjk.partition(|f| WHOLE_CJK_FAMILIES.contains(&f.family));
         for face in &other {
             let len = face.bytes.len();
-            let native_ui = NATIVE_UI_CJK_FAMILIES.contains(&face.family);
-            assert!(!cfg!(target_arch = "wasm32") || !native_ui, "native UI face in web payload");
-            let cap = if native_ui { MAX_NATIVE_UI_CJK_BYTES } else { MAX_OTHER_CJK_BYTES };
-            assert!(u64::try_from(len).is_ok_and(|n| n <= cap), "{} is embedded at {len} bytes", face.name());
+            assert!(u64::try_from(len).is_ok_and(|n| n <= MAX_OTHER_CJK_BYTES), "{} is embedded at {len} bytes", face.name());
         }
         let bytes: usize = whole.iter().map(|f| f.bytes.len()).sum();
         assert!(bytes < 25_000_000, "{bytes} bytes of Japanese faces");
@@ -354,11 +290,9 @@ mod tests {
         assert_eq!(document_japanese_font().is_some(), CRAFT_FONTS.iter().any(|f| f.has_script("Jpan")));
         let ui = ui_japanese_fonts();
         assert_eq!(ui.len(), CRAFT_FONTS.iter().filter(|f| f.has_script("Jpan")).count());
-        let ui_zh = ui_chinese_fonts();
-        assert_eq!(ui_zh.len(), CRAFT_FONTS.iter().filter(|f| f.has_script("Hans")).count());
         if CRAFT_FONTS.is_empty() {
             eprintln!("built without craft-fonts (CRAFT_FONTS_DIR unset): no Japanese faces, as expected");
-            assert!(SHIPPORI_MINCHO.is_none() && ui.is_empty() && ui_zh.is_empty());
+            assert!(SHIPPORI_MINCHO.is_none() && ui.is_empty());
             return;
         }
         assert!(CRAFT_FONTS.iter().all(|f| !f.bytes.is_empty()));

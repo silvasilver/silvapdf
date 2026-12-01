@@ -38,7 +38,7 @@ fn write_attachments(dst: &mut Document, entries: &mut [(Vec<u8>, Object)], uniq
     }
     // Names are compared and numbered as text, and a renamed key keeps the encoding it came in:
     // " (2)" is appended as UTF-16 to a UTF-16 key (either byte order) and as bytes to a
-    // PDFDocEncoding one, so a name with an accent or Chinese letters never gets ASCII bytes
+    // PDFDocEncoding one, so a name with an accent or non-Latin letters never gets ASCII bytes
     // appended to it and the rest of the key stays byte for byte as the file wrote it.
     if uniquify {
         let reserved: std::collections::HashSet<String> = entries.iter().map(|(k, _)| key_text(k)).collect();

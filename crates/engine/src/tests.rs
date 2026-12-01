@@ -704,7 +704,7 @@ fn edits_update_view_data_and_mark_dirty() {
 /// an installed font (licences.md; docs/development.md "Fonts and attribution"). Skipped where no such face is installed.
 #[test]
 fn installed_cjk_fonts_draw_in_the_viewer_but_not_in_an_export() {
-    let content = "BT /F1 40 Tf 5 15 Td <7E419AD45B57> Tj ET";
+    let content = "BT /F1 40 Tf 5 15 Td <D55CAE00> Tj ET";
     let pdf = format!(
         "%PDF-1.7
 1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
@@ -713,15 +713,15 @@ fn installed_cjk_fonts_draw_in_the_viewer_but_not_in_an_export() {
 4 0 obj << /Length {} >> stream
 {content}
 endstream endobj
-5 0 obj << /Type /Font /Subtype /Type0 /BaseFont /MSung-Light /Encoding /UniCNS-UCS2-H /DescendantFonts [6 0 R] >> endobj
-6 0 obj << /Type /Font /Subtype /CIDFontType0 /BaseFont /MSung-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (CNS1) /Supplement 2 >> /FontDescriptor 7 0 R /DW 1000 >> endobj
-7 0 obj << /Type /FontDescriptor /FontName /MSung-Light /Flags 6 /FontBBox [0 -141 1000 859] /ItalicAngle 0 /Ascent 859 /Descent -141 /CapHeight 700 /StemV 80 >> endobj
+5 0 obj << /Type /Font /Subtype /Type0 /BaseFont /HYGoThic-Medium /Encoding /UniKS-UCS2-H /DescendantFonts [6 0 R] >> endobj
+6 0 obj << /Type /Font /Subtype /CIDFontType0 /BaseFont /HYGoThic-Medium /CIDSystemInfo << /Registry (Adobe) /Ordering (Korea1) /Supplement 2 >> /FontDescriptor 7 0 R /DW 1000 >> endobj
+7 0 obj << /Type /FontDescriptor /FontName /HYGoThic-Medium /Flags 6 /FontBBox [0 -141 1000 859] /ItalicAngle 0 /Ascent 859 /Descent -141 /CapHeight 700 /StemV 80 >> endobj
 trailer << /Root 1 0 R >>
 %%EOF",
         content.len()
     );
     let mut s = Session::new();
-    let id = s.open("cns1.pdf", None, Arc::new(pdf.into_bytes()), None).unwrap();
+    let id = s.open("korea1.pdf", None, Arc::new(pdf.into_bytes()), None).unwrap();
     let doc = s.get(id).unwrap();
     doc.renderer.set_queue(vec![pdfcraft_render::RenderRequest {
         page: 0,
@@ -745,7 +745,7 @@ trailer << /Root 1 0 R >>
         .render(pdfcraft_render::RenderRequest { page: 0, scale: 1.0, ..Default::default() });
     assert!(probe.error.is_none(), "{:?}", probe.error);
     if inked(&probe.rgba) < 300 {
-        eprintln!("no installed Traditional Chinese face (or PDFCRAFT_SYSTEM_FONTS=0): skipped");
+        eprintln!("no installed Korean face (or PDFCRAFT_SYSTEM_FONTS=0): skipped");
         return;
     }
     assert!(inked(&viewer.rgba) > 300, "the viewer's pool draws it with the installed face ({} dark pixels)", inked(&viewer.rgba));
@@ -754,7 +754,7 @@ trailer << /Root 1 0 R >>
     assert!(inked(exported.as_raw()) < 50, "an export draws nothing with an installed font ({} dark pixels)", inked(exported.as_raw()));
 
     // Reload rebuilds the pool when retaining a view preference. That path must keep
-    // the display-only fallback too; otherwise Chinese disappears after a file refresh.
+    // the display-only fallback too; otherwise the text disappears after a file refresh.
     let bytes = doc.bytes.clone();
     assert!(s.set_hide_comments(id, true));
     s.reload(id, bytes).unwrap();
@@ -770,7 +770,7 @@ trailer << /Root 1 0 R >>
         assert!(std::time::Instant::now() < deadline, "reloaded page render did not finish");
         std::thread::yield_now();
     };
-    assert!(inked(&reloaded.rgba) > 300, "reload must retain visible Chinese text");
+    assert!(inked(&reloaded.rgba) > 300, "reload must retain visible text");
 }
 
 #[test]
@@ -3325,7 +3325,7 @@ fn normal_appearance(doc: &pdfcraft_cos::Document, num: u32) -> String {
 /// #5939 review: the first signature removes `/NeedAppearances`, so the fields are drawn from
 /// their values first; without that, `name` and `town` would show their empty placeholders. A
 /// field whose own appearance draws its value keeps it rather than get a `?` for `北`, which no
-/// font PdfCraft draws with has; `ň` is drawn from the bundled Inter face (#6822).
+/// font SilvaPDF draws with has; `ň` is drawn from the bundled Inter face (#6822).
 #[test]
 fn the_first_signature_draws_the_fields_need_appearances_left_to_the_viewer() {
     let p12 = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../sign/tests/data/ec-p256.p12")).unwrap();
@@ -7425,7 +7425,7 @@ fn scripts_in_an_xfa_form_see_the_xfa_plugin_installed() {
     assert_eq!((o.error, o.result.as_deref()), (None, Some("undefined number 3.5")));
 }
 
-/// #3940: a document-level script that defines the helper and then calls a method PdfCraft lacks
+/// #3940: a document-level script that defines the helper and then calls a method SilvaPDF lacks
 /// (an Acrobat form copying a button icon at open) left every calculated field blank. The
 /// helper stays defined, the form calculates, and the error is reported once.
 #[test]
@@ -12085,7 +12085,7 @@ fn certified_xfa(original: &[u8]) -> Arc<Vec<u8>> {
 }
 
 /// What opening an XFA form writes (its layout, the values from its data, its open scripts) is
-/// PdfCraft's own working revision, not a change to the file: a certified government form
+/// SilvaPDF's own working revision, not a change to the file: a certified government form
 /// opened untouched is not "altered since it was signed" (#2759). Once the user changes it, or
 /// saves, the file Save writes is what is judged, open-time revisions included.
 #[test]

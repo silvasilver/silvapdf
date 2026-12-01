@@ -78,7 +78,7 @@ fn buttons_reset_navigate_and_print() {
     let ctx = h.ctx.clone();
     h.state_mut().dialogs.cancel::<HostedPrint>(&ctx);
     h.run_steps(2);
-    // A document's Save named action never writes the file unasked (PdfCraft's XFA buttons
+    // A document's Save named action never writes the file unasked (SilvaPDF's XFA buttons
     // use SaveAs, which opens the Save As dialog, as a script's `execMenuItem` does): the
     // reset above made the document dirty, and the click leaves it so.
     let before = std::fs::read(&path).unwrap();

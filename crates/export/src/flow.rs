@@ -145,7 +145,7 @@ fn ends_sentence(text: &str) -> bool {
         .ends_with(['.', '!', '?', ':', ';', '…', '。', '！', '？'])
 }
 
-/// Whether `c` is of the writing that puts no space between words: Chinese and Japanese
+/// Whether `c` is of the writing that puts no space between words: Japanese
 /// characters, their punctuation and fullwidth forms. A line that wraps between two of them
 /// joins without a word space.
 fn unspaced(c: char) -> bool {
@@ -187,7 +187,7 @@ pub(crate) fn join_wrapped<'a>(mut paras: Vec<Vec<Run<'a>>>, level: impl Fn(&[Ru
         match out.last_mut() {
             Some((prev, 0)) if lvl == 0 && wraps_into(prev, &para, [left, right]) => {
                 // The line break was a word space, unless the line ends in a hyphen; the hyphen
-                // stays, as it may belong to the word ("well-known"). Chinese and Japanese text
+                // stays, as it may belong to the word ("well-known"). Japanese text
                 // wraps between characters, with no space.
                 let unspaced_break = |end: &str| {
                     end.chars().next_back().is_some_and(unspaced) && para.first().and_then(|r| r.text.chars().next()).is_some_and(unspaced)

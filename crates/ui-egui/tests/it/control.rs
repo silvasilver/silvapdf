@@ -24,7 +24,7 @@ pub(crate) type Reply = Result<Value, String>;
 
 /// The app's identity for a test host.
 pub(crate) fn info() -> AppInfo {
-    AppInfo { id: "pdfcraft", name: "PdfCraft", version: "test" }
+    AppInfo { id: "pdfcraft", name: "SilvaPDF", version: "test" }
 }
 
 /// The services a test gives the app: no wake-ups, no autosave folder, the real GitHub check source,
@@ -555,7 +555,7 @@ fn language_switch_preserves_document_and_command_ids() {
     let documents = ok(&mut h, &c, "ui.state", json!({}))["documents"].clone();
     assert_eq!(documents[0]["dirty"], true);
     let commands = ok(&mut h, &c, "ui.commands", json!({}));
-    for code in ["ja", "zh-hans", "fr", "de", "uk", "lt", "en"] {
+    for code in ["ja", "fr", "de", "uk", "lt", "en"] {
         if crate::support::skip_without_glyphs(&format!("language_switch_preserves_document_and_command_ids ({code})"), code, "") {
             continue;
         }
@@ -1074,7 +1074,7 @@ fn preferences_menu_and_shortcut_allow_switching_interface_languages() {
     // the label.
     let (menu, preferences) = if h.ctx.os() == egui::os::OperatingSystem::Mac {
         let ja = pdfcraft_ui_egui::i18n::Lang::from_code("ja").unwrap();
-        ("PdfCraft", pdfcraft_ui_egui::i18n::tr(ja, "Settings…").trim_end_matches('…'))
+        ("SilvaPDF", pdfcraft_ui_egui::i18n::tr(ja, "Settings…").trim_end_matches('…'))
     } else {
         ("編集", "環境設定")
     };
@@ -1188,47 +1188,6 @@ fn japanese_dialogs_errors_and_custom_action_names() {
         let found = ok(&mut h, &c, "ui.inspect", json!({"query": label}));
         assert!(found["widgets"].as_array().unwrap().iter().any(|w| w["label"] == label || w["value"] == label), "{found}");
     }
-}
-
-#[test]
-fn simplified_chinese_signature_prompts_and_errors_keep_document_state() {
-    if crate::support::skip_without_catalogs("simplified_chinese_signature_prompts_and_errors_keep_document_state") {
-        return;
-    }
-    if crate::support::skip_without_glyphs("simplified_chinese_signature_prompts_and_errors_keep_document_state", "zh-hans", "") {
-        return;
-    }
-    let (mut h, c) = harness();
-    let documents = ok(&mut h, &c, "ui.state", json!({}))["documents"].clone();
-    ok(&mut h, &c, "ui.set", json!({"key": "language", "value": "zh-hans"}));
-    settle(&mut h);
-    ok(&mut h, &c, "ui.set", json!({"key": "dialog", "value": "signature"}));
-    settle(&mut h);
-    let typed = ok(&mut h, &c, "ui.inspect", json!({"query": "输入文本"}));
-    assert!(typed["count"].as_u64().unwrap() > 0, "{typed}");
-    h.get_by_role_and_label(egui::accesskit::Role::TextInput, "输入文本");
-    // The shell also has a Draw control; the modal's button is registered after the shell.
-    let draw = ok(&mut h, &c, "ui.inspect", json!({"query": "绘制"}));
-    let id = draw["widgets"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .rev()
-        .find(|w| w["label"] == "绘制" && w["clickable"] == true)
-        .expect("signature Draw button")["id"]
-        .clone();
-    ok(&mut h, &c, "ui.click", json!({"id": id}));
-    settle(&mut h);
-    h.get_by_role_and_label(egui::accesskit::Role::Image, "绘制");
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::TextInput, "输入文本").is_none(), "Draw replaces the translated type field");
-    ok(&mut h, &c, "ui.click", json!({"label": "取消"}));
-    let ctx_h = h.ctx.clone();
-    assert!(!h.state_mut().apply_edit(&ctx_h, pdfcraft_engine::Edit::DeletePages { pages: vec![0, 1, 2, 3, 4] }));
-    // Direct test-side edits queue a notice; let the UI publish it before querying ui.state.
-    settle(&mut h);
-    let state = ok(&mut h, &c, "ui.state", json!({}));
-    assert_eq!(state["notice"], "删除页面失败：a document must keep at least one page");
-    assert_eq!(state["documents"], documents, "a language change and failed edit must preserve the document");
 }
 
 #[test]

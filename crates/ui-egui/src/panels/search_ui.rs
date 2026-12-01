@@ -91,7 +91,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> PanelResult {
         } else {
             String::new()
         };
-        // English keeps its singular; Chinese has no plural.
+        // English keeps its singular; some languages have no plural.
         let count = if n == 1 { crate::i18n::fmt(tl!("1 instance"), &[]) } else { crate::i18n::fmt(tl!("{n} instances"), &[("n", &n.to_string())]) };
         format!("{count}{more}")
     };

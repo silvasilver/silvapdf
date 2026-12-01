@@ -112,9 +112,9 @@ fn section(page: &Page) -> SectionProps {
 }
 
 /// The document default formatting for text in `tag`. Word keeps one language per script:
-/// Chinese, Japanese and Korean are its East Asian text, Arabic, Hebrew, Persian and Urdu its
+/// Japanese and Korean are its East Asian text, Arabic, Hebrew, Persian and Urdu its
 /// right-to-left text, and any other language its Latin, Greek and Cyrillic text. A script the
-/// tag names (`pa-Arab`, `zh-Latn`) decides over its language.
+/// tag names (`pa-Arab`, `ja-Latn`) decides over its language.
 fn language(tag: &str) -> CharProps {
     let mut subtags = tag.split('-');
     let primary = subtags.next().unwrap_or_default().to_ascii_lowercase();
@@ -127,9 +127,9 @@ fn language(tag: &str) -> CharProps {
     let tag = Some(tag.to_string());
     match (script.as_deref(), primary.as_str()) {
         (Some("arab" | "hebr" | "syrc" | "thaa"), _) => CharProps { lang_bidi: tag, ..CharProps::default() },
-        (Some("hans" | "hant" | "hani" | "jpan" | "kore" | "hang" | "hira" | "kana"), _) => CharProps { lang_ea: tag, ..CharProps::default() },
+        (Some("hani" | "jpan" | "kore" | "hang" | "hira" | "kana"), _) => CharProps { lang_ea: tag, ..CharProps::default() },
         (Some("latn" | "cyrl" | "grek"), _) => CharProps { lang: tag, ..CharProps::default() },
-        (_, "zh" | "ja" | "ko") => CharProps { lang_ea: tag, ..CharProps::default() },
+        (_, "ja" | "ko") => CharProps { lang_ea: tag, ..CharProps::default() },
         (_, "ar" | "he" | "fa" | "ur") => CharProps { lang_bidi: tag, ..CharProps::default() },
         _ => CharProps { lang: tag, ..CharProps::default() },
     }

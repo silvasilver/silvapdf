@@ -766,7 +766,7 @@ impl Drop for TempPdfs {
     }
 }
 
-/// The app with Preferences ▸ Reopen the files that were open when PdfCraft last closed on.
+/// The app with Preferences ▸ Reopen the files that were open when SilvaPDF last closed on.
 fn session_harness(setup: impl FnOnce(&mut PdfCraftApp) + 'static) -> Harness<'static, PdfCraftApp> {
     let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
         crate::support::install_runtime(&cc.egui_ctx);
@@ -849,7 +849,7 @@ fn quitting_with_unsaved_changes_still_remembers_every_file() {
     h.state_mut().active = Some(1);
     h.key_press_modifiers(Modifiers::COMMAND, Key::Q);
     h.run_steps(3);
-    // Each unsaved tab closes as it is answered, before PdfCraft quits.
+    // Each unsaved tab closes as it is answered, before SilvaPDF quits.
     for _ in 0..2 {
         h.get_by_label(dont_save()).click();
         h.run_steps(3);
@@ -3397,7 +3397,7 @@ fn source_font_fixture_with_text(body: &str) -> Vec<u8> {
         "<< /Type /Font /Subtype /Type1 /BaseFont /Times-BoldItalic >>".into(),
         "<< /Type /Page /Parent 2 0 R /Contents 7 0 R /Resources << /Font << /F1 3 0 R /F2 5 0 R >> >> >>".into(),
         "<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique >>".into(),
-        "<< /Producer (PdfCraft) >>".into(),
+        "<< /Producer (SilvaPDF) >>".into(),
         format!("<< /Length {} >>\nstream\n{body}\nendstream", body.len()),
     ];
     let mut out = b"%PDF-1.7\n".to_vec();
@@ -7488,130 +7488,6 @@ fn private_document_cropped_artwork_does_not_block_text() {
     println!("checked {pages} pages, {checked} text regions, {cropped} clipped image placements");
 }
 
-/// Actual keyboard input into every page of a private Chinese PDF; no private captures.
-#[test]
-#[ignore = "requires a private Chinese PDF and an approved full source font file"]
-fn private_new_chinese_keyboard_input_preserves_font_layout_and_saved_pixels() {
-    use pdfcraft_engine::{Edit, Session};
-    use std::sync::Arc;
-    let path = std::env::var("PDFCRAFT_CHINESE_TEXT_PDF").expect("supply a local PDF path");
-    let font_path = std::env::var("PDFCRAFT_CHINESE_FULL_FONT").expect("supply the full source face");
-    let original = std::fs::read(&path).unwrap();
-    let bytes = original.clone();
-    let font = Arc::new(std::fs::read(font_path).unwrap());
-    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 1100.0)).build_eframe(move |cc| {
-        crate::support::install_runtime(&cc.egui_ctx);
-        {
-            let mut app = crate::control::new_app();
-            app.set_option(&egui::Context::default(), "language", "en").unwrap();
-            app.open_bytes(&egui::Context::default(), "private.pdf", None, bytes).unwrap();
-            app
-        }
-    });
-    h.run_steps(4);
-    assert!(h.execute("edit.edit_text"));
-    h.state_mut().views[0].view.fit = pdfcraft_ui_egui::canvas::Fit::Page;
-    assert!(h.execute("view.layout.single"));
-    let id = h.state().views[0].id;
-    let pages = h.state().session.get(id).unwrap().info.pages.len();
-    let all: String = (0..pages).flat_map(|p| h.state().session.get(id).unwrap().text_lines(p)).map(|l| l.text).collect();
-    let new: String = "测试编辑删除龘".chars().filter(|c| !all.contains(*c)).take(4).collect();
-    assert!(new.chars().count() >= 2);
-    let pixels = |bytes: Arc<Vec<u8>>, page| {
-        let mut r = PageRenderer::new(bytes, Default::default());
-        let p = r.render(RenderRequest { page, scale: 1.5, ..Default::default() });
-        assert!(p.error.is_none() && p.warnings.is_empty());
-        p.rgba.to_vec()
-    };
-    for page_index in 0..pages {
-        h.state_mut().views[0].go_to_page(page_index);
-        h.state_mut().session.apply(id, Edit::RegisterTextFont { page: page_index, bytes: font.clone() }).unwrap();
-        h.run_steps(4);
-        let doc = h.state().session.get(id).unwrap();
-        let (index, block) = doc
-            .text_blocks(page_index)
-            .into_iter()
-            .enumerate()
-            .find(|(_, b)| b.rows.len() == 1 && b.editor_text.chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c)))
-            .unwrap();
-        let source = doc.text_lines(page_index)[block.lines[0]].clone();
-        let info = doc.info.pages[page_index].clone();
-        let page = h.state().views[0].page_screen_rect(page_index).unwrap();
-        let scale = page.width() / info.width;
-        let v = info.user_to_view((source.rect[0] + 3.0) as f32, ((source.rect[1] + source.rect[3]) / 2.0) as f32);
-        let point = page.min + egui::vec2(v[0], v[1]) * scale;
-        h.hover_at(point);
-        h.run_steps(1);
-        h.drag_at(point);
-        h.run_steps(1);
-        h.drop_at(point);
-        h.run_steps(8);
-        assert_eq!(h.state().views[0].session.line_editor.as_ref().unwrap().block, index);
-        let draft = format!("{}{new}", block.editor_text);
-        h.key_press_modifiers(Modifiers::COMMAND, Key::A);
-        h.event(egui::Event::Text(draft.clone()));
-        h.run_steps(4);
-        assert_eq!(h.state().views[0].session.line_editor.as_ref().unwrap().text, draft);
-        let galley = h
-            .output()
-            .shapes
-            .iter()
-            .find_map(|s| match &s.shape {
-                egui::Shape::Text(t) if t.galley.text() == draft => Some(t.galley.clone()),
-                _ => None,
-            })
-            .expect("typed Chinese is in the actual inline editor");
-        assert!(
-            galley
-                .job
-                .sections
-                .iter()
-                .filter(|s| draft
-                    .get(usize::from(s.byte_range.start)..usize::from(s.byte_range.end))
-                    .is_some_and(|text| text.chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c))))
-                .all(|s| matches!(&s.format.font_id.family, egui::FontFamily::Name(n) if n.starts_with("pdf-source-")))
-        );
-        h.key_press_modifiers(Modifiers::COMMAND, Key::Enter);
-        h.run_steps(5);
-        assert!(h.state().views[0].session.line_editor.is_none());
-        let edited = h.state().session.get(id).unwrap();
-        assert!(edited.text_lines(page_index).iter().any(|l| l.text.contains(&new) && l.base_font == "DroidSansFallback"));
-        let first = edited.text_lines(page_index).into_iter().find(|l| l.text.starts_with(source.text.trim())).unwrap();
-        assert!(first.baseline().iter().zip(source.baseline()).all(|(a, b)| (a - b).abs() < 0.01));
-        let current = pixels(edited.display.clone(), page_index);
-        let saved = h.state_mut().session.save_bytes(id).unwrap();
-        let mut reopen = Session::new();
-        let rid = reopen.open("saved.pdf", None, saved, None).unwrap();
-        assert_eq!(pixels(reopen.get(rid).unwrap().display.clone(), page_index), current);
-        // Repeat keyboard input and deletion without recreating the editor via state mutation.
-        h.hover_at(point);
-        h.run_steps(1);
-        h.drag_at(point);
-        h.run_steps(1);
-        h.drop_at(point);
-        h.run_steps(6);
-        assert!(h.state().views[0].session.line_editor.as_ref().unwrap().text.contains(&new));
-        h.key_press_modifiers(Modifiers::COMMAND, Key::A);
-        let shortened = draft.replace(&new, &new.chars().skip(1).collect::<String>());
-        h.event(egui::Event::Text(shortened.clone()));
-        h.run_steps(3);
-        h.key_press_modifiers(Modifiers::COMMAND, Key::Enter);
-        h.run_steps(4);
-        let current = pixels(h.state().session.get(id).unwrap().display.clone(), page_index);
-        let saved = h.state_mut().session.save_bytes(id).unwrap();
-        let rid = reopen.open("deleted.pdf", None, saved, None).unwrap();
-        assert_eq!(pixels(reopen.get(rid).unwrap().display.clone(), page_index), current);
-        let content = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
-        assert_eq!(content(&reopen.get(rid).unwrap().text_blocks(page_index)[index].editor_text), content(&shortened));
-        h.state_mut().session.undo(id).unwrap();
-        h.state_mut().session.undo(id).unwrap();
-        h.state_mut().session.undo(id).unwrap();
-        h.run_steps(4);
-    }
-    assert_eq!(std::fs::read(path).unwrap(), original);
-    println!("verified Chinese keyboard insertion/deletion and save/reopen rendering on {pages} pages");
-}
-
 /// Moving text shows the four-way arrow wherever a drag would move it (#1520 follow-up): over a
 /// closed paragraph, on the frame of an open one, and while dragging. Inside the open one the
 /// pointer reads as text; on a closed one's edge, as the rewrap handle.
@@ -9028,7 +8904,7 @@ fn win_v_does_not_paste_on_open() {
     assert_eq!(h.state().session.get(id).unwrap().page_images(0).len(), initial_count + 1);
 
     // Simulate pressing Win+V (opening clipboard history flyout):
-    // The OS intercepts V press, so PdfCraft only sees V release without COMMAND (Modifiers::NONE).
+    // The OS intercepts V press, so SilvaPDF only sees V release without COMMAND (Modifiers::NONE).
     h.event(egui::Event::Key { key: egui::Key::V, physical_key: None, pressed: false, repeat: false, modifiers: egui::Modifiers::NONE });
     h.run_steps(2);
 

@@ -4,7 +4,7 @@
 //! The framework's [`FileWatch`] looks at the files and reads a changed one once it ends like a
 //! whole PDF; this module decides what a new version does to its document. A clean document is
 //! reloaded in place, keeping its tab, page, zoom and scroll; one with unsaved changes gets a
-//! notice instead. PdfCraft's own saves record the file's version on the watch
+//! notice instead. SilvaPDF's own saves record the file's version on the watch
 //! (`SaveFlow::written`), so they never reload.
 
 use std::path::{Path, PathBuf};
@@ -222,7 +222,7 @@ mod tests {
     impl Rig {
         fn new(path: &str) -> Self {
             let jobs = Arc::new(ManualJobs::new());
-            let info = AppInfo { id: "pdfcraft", name: "PdfCraft", version: env!("CARGO_PKG_VERSION") };
+            let info = AppInfo { id: "pdfcraft", name: "SilvaPDF", version: env!("CARGO_PKG_VERSION") };
             let host = Arc::new(Host::builder(info).jobs(jobs.clone()).files(Arc::new(NoPickFiles::default())).build());
             let (intake, _) = craft::platform::open::FileIntake::new(Wake::none());
             let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::EventClipboard::new(|| 0, |_| Ok(0)));

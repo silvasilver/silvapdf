@@ -1,26 +1,13 @@
-# PdfCraft app icon
+# SilvaPDF app icon
 
-<img src="pdfcraft-small.svg" alt="PdfCraft app icon: an engraved lion's head on red" width="128">
+<img src="silvapdf-logo.png" alt="SilvaPDF logo: a woman's profile among silver birch branches and leaves, under a roof, held by a hand, on a teal roundel" width="128">
 
-**Creature:** a lion, in a frontal head-and-shoulders portrait, mane running off the bottom of the tile.
+`silvapdf-logo.png` (512 px, transparent outside the roundel) is the master. Every hicolor PNG, the 1024 px
+PNG and `pdfcraft.ico` are resized from it; `pdfcraft.svg`, `pdfcraft-small.svg` and the hicolor scalable SVG
+embed it for consumers that only take SVG. File names keep the upstream `pdfcraft` prefix so every reference
+in the build and packaging still resolves.
 
-**Style:** an engraving (woodcut-weight line work) portrait in the Crafting Apps "owl template" framing:
-a full-bleed colour field, no frame or roundel, the animal looking at the viewer and filling the tile.
-
-**Palette:** exactly three colours.
-
-| Colour | Hex | Used for |
-|---|---|---|
-| Ink | `#0b0b0c` | line work and the figure's contour |
-| Paper | `#efe9dc` | the figure (the lion's silhouette) |
-| PdfCraft red (app colour) | `#b70228` | the full-bleed field |
-
-**Tile:** `viewBox="0 0 512 512"`, a rounded square with `rx=112` that clips everything. Windows and Linux
-icons use the full-bleed tile. macOS icons put it on Apple's grid (an 824 px body centred on a transparent
-1024 px canvas).
-
-**Provenance:** the project owner's original drawing, made in ArtCraft (2880 px, keyed to the palette), then
-vectorised (potrace; no filtering or warping).
+Not yet redrawn: `pdfcraft.icns` (macOS), the Nightly icons and `pdfcraft-document.ico` (the PDF file icon).
 Licence: [LICENSE.txt](LICENSE.txt) (`MIT OR Apache-2.0`, like the repo).
 
 ## Files

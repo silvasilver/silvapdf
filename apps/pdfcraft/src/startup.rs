@@ -22,7 +22,7 @@ pub(super) struct Arguments {
 }
 
 impl Arguments {
-    /// Whether the files may go to a running PdfCraft. A launch with a control port keeps its own
+    /// Whether the files may go to a running SilvaPDF. A launch with a control port keeps its own
     /// window: the channel it was asked to open belongs to this process.
     pub fn may_hand_off(&self) -> bool {
         !self.new_window && !self.files.is_empty() && self.options.is_empty() && self.control_port.is_none() && !self.create_images && !self.two_paged
@@ -59,8 +59,8 @@ impl Arguments {
                 "--control-token" => parsed.control_token = args.next(),
                 "--control-token-file" => parsed.control_token_file = args.next(),
                 "--create-images" => parsed.create_images = true,
-                // File Explorer's "Combine files in PdfCraft" (#585): the files go to the Combine
-                // files tab, of the running PdfCraft when there is one.
+                // File Explorer's "Combine files in SilvaPDF" (#585): the files go to the Combine
+                // files tab, of the running SilvaPDF when there is one.
                 "--combine" => parsed.combine = true,
                 "--new-window" => parsed.new_window = true,
                 "--two-paged" => parsed.two_paged = true,
@@ -97,7 +97,7 @@ pub(crate) fn test_app() -> PdfCraftApp {
     use craft::platform::clipboard::{Clipboard, SystemClipboard};
     use craft::platform::open::FileIntake;
     use craft::platform::watch::FileWatch;
-    let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).jobs(std::sync::Arc::new(InlineJobs)).build();
+    let host = Host::builder(AppInfo { id: "pdfcraft", name: "SilvaPDF", version: "0" }).jobs(std::sync::Arc::new(InlineJobs)).build();
     let clipboard = Clipboard::new(SystemClipboard::new());
     let services = pdfcraft_ui_egui::AppServices::new(
         Wake::none(),

@@ -423,7 +423,7 @@ fn laid_out(lines: &[(f32, f32, &str)], size: f32) -> PageText {
 }
 
 #[test]
-fn a_chinese_or_japanese_word_divided_by_a_line_end_is_found_on_both_lines() {
+fn a_japanese_word_divided_by_a_line_end_is_found_on_both_lines() {
     // "検知機構" wraps after "検知" (pdf.js #15340); "ソレノイド" after "ソレ".
     let text = laid_out(&[(10.0, 10.0, "装置の検知"), (10.0, 25.0, "機構です"), (10.0, 40.0, "ソレ"), (10.0, 55.0, "ノイド")], 10.0);
     assert_eq!(text.line_of.iter().copied().max(), Some(3));
@@ -582,11 +582,11 @@ fn each_unspaced_range_joins_and_spaced_scripts_do_not() {
     }
 }
 
-/// The two line-end rules meet: a soft hyphen after a Chinese or Japanese character, a line of
-/// Chinese that runs on, a German word divided by a soft hyphen, and a line that opens with a zero
+/// The two line-end rules meet: a soft hyphen after a Japanese character, a line of
+/// Japanese that runs on, a German word divided by a soft hyphen, and a line that opens with a zero
 /// width space, all on one page. Each break reads as nothing, and plain Latin line ends stay spaces.
 #[test]
-fn a_soft_hyphen_and_a_chinese_or_japanese_line_end_combine() {
+fn a_soft_hyphen_and_a_japanese_line_end_combine() {
     let text = laid_out(
         &[
             (10.0, 10.0, "装置の検\u{AD}"),
@@ -605,7 +605,7 @@ fn a_soft_hyphen_and_a_chinese_or_japanese_line_end_combine() {
     assert_eq!(hits, vec![3..8]);
     assert_eq!(text.line_rects(hits[0].clone()).len(), 2);
     assert!(text.find("検 知機構").is_empty());
-    // A line of Chinese or Japanese with no soft hyphen, and one that opens with a zero width space.
+    // A line of Japanese with no soft hyphen, and one that opens with a zero width space.
     assert_eq!(text.find("機構のソレノイド"), vec![6..15]);
     // A soft hyphen between Latin letters.
     assert_eq!(text.find_opts("Mitarbeiterinnen", true, true), vec![15..32]);
@@ -654,7 +654,7 @@ fn turned(lines: &[&str], size: f32, lead: f32, direction: [f32; 2]) -> PageText
 /// does: the line after is the next one across the turned lines, starting back at the turned
 /// line's head.
 #[test]
-fn a_chinese_or_japanese_word_divided_in_turned_text_is_found_on_both_lines() {
+fn a_japanese_word_divided_in_turned_text_is_found_on_both_lines() {
     for direction in [[0.0, -1.0], [0.0, 1.0], [-1.0, 0.0]] {
         let text = turned(&["装置の検知", "機構です"], 10.0, 15.0, direction);
         assert_eq!(text.find("検知機構"), vec![3..7], "{direction:?}");
@@ -673,7 +673,7 @@ fn a_soft_hyphen_line_end_joins_past_invisible_characters() {
     assert_eq!(text.find("Mitarbeiterinnen"), vec![0..3]);
 }
 
-/// A variation selector after the last Chinese or Japanese character of a line only picks its
+/// A variation selector after the last Japanese character of a line only picks its
 /// glyph: the line still runs on to the next.
 #[test]
 fn a_variation_selector_at_a_line_end_keeps_the_line_running_on() {
@@ -758,7 +758,7 @@ fn a_word_divided_between_vertical_columns_of_a_page_is_found_in_both() {
     assert!(text.find("検知 機構").is_empty());
 }
 
-/// A line of Chinese or Japanese that ends in a zero width space drawn with no height still runs
+/// A line of Japanese that ends in a zero width space drawn with no height still runs
 /// on: the break is measured on the glyphs that draw the characters either side of it.
 #[test]
 fn a_line_end_after_an_invisible_glyph_with_no_height_still_joins() {

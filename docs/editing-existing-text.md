@@ -45,7 +45,7 @@ reconstructed from a glyph the PDF does not contain. **Load font…** imports an
 embeddable standalone `.ttf` or `.otf` face. **Installed fonts…** discovers eligible user-installed
 faces on request, off the UI thread; the document-font menu selects resources already on the
 page. Select **Keep source fonts** to preserve each run's original face. A matching full face
-completes its subsets automatically, including new Chinese characters. When the PDF itself embeds
+completes its subsets automatically. When the PDF itself embeds
 the complete program of a paragraph's font (not a subset) and its licence allows editable
 embedding, a character the font's encoding can't show is drawn with that same program. A
 character no available face has is refused with an error that names it, and a CJK character
@@ -123,7 +123,7 @@ refused with an error. Unsupported glyphs are refused before fallback objects ar
 This does not expand glyph coverage, shape mixed contextual runs or remove old unused fonts
 when editing again. The single-style Keep source fonts path above has its own fallback grouping.
 
-Rewrapped Chinese and Japanese text, which has no spaces between words, may break between any
+Rewrapped Japanese text, which has no spaces between words, may break between any
 two characters. A row never begins with closing punctuation, a closing bracket or quote, a small
 kana or the prolonged sound mark, and never ends with an opening bracket or quote or a currency
 sign before an amount: the line-start and line-end rules of JIS X 4051, as in Unicode line
@@ -189,7 +189,7 @@ font collections/variable-font instances, mixed-font/style contextual runs and c
 layout fidelity still need broader coverage. Do not interpret the passing real-file checks
 as a guarantee for every PDF.
 
-Private acceptance tests are opt-in and keep inputs unmodified. They exercise actual Chinese
+Private acceptance tests are opt-in and keep inputs unmodified. They exercise actual
 keyboard insertion/deletion on all four pages, source-face/baseline checks and identical
 in-memory renders before and after saving/reopening. Synthetic tests cover full TrueType
 mapping, OpenType/CFF, Arabic marks/ligatures/mixed bidi, repeated edits, disjoint styles,

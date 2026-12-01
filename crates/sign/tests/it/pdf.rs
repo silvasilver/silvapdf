@@ -855,7 +855,7 @@ fn tsa_id() -> DigitalId {
 /// [`tsa_id`] with these extended key usages.
 fn tsa_id_with(ekus: &[&str]) -> DigitalId {
     let key = pdfcraft_sign::PrivateKey::generate_p256().unwrap();
-    let name = Name::build("Test TSA", "", "PdfCraft Tests", "", "US");
+    let name = Name::build("Test TSA", "", "SilvaPDF Tests", "", "US");
     let alg = key.preferred_digest();
     let sig_alg = key.signature_algorithm(alg);
     let from = Time { year: 2026, month: 10, day: 2, hour: 0, minute: 0, second: 0 };
@@ -2242,7 +2242,7 @@ fn fixture_with_info() -> Vec<u8> {
         b"<< /Length 44 >>\nstream\nBT /F1 14 Tf 20 250 Td (Contract text) Tj ET\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         b"<< /Type /Annot /Subtype /Widget /FT /Sig /T (Approval) /Rect [150 20 280 70] /P 3 0 R /F 4 >>",
-        b"<< /Producer (PdfCraft) /CreationDate (D:20260101000000Z) >>",
+        b"<< /Producer (SilvaPDF) /CreationDate (D:20260101000000Z) >>",
     ];
     let mut out = b"%PDF-1.7\n".to_vec();
     let mut offsets = Vec::new();
@@ -2492,7 +2492,7 @@ fn signing_with_windows_store_identities() {
     getrandom::fill(&mut random).unwrap();
     let unique: String = random.iter().map(|b| format!("{b:02x}")).collect();
     for algorithm in ["RSA", "ECDSA_nistP256", "ECDSA_nistP384"] {
-        let name = format!("PdfCraft Test {unique} {algorithm}");
+        let name = format!("SilvaPDF Test {unique} {algorithm}");
         let rsa = if algorithm == "RSA" { "-KeyLength 2048" } else { "" };
         let out = powershell(&format!(
             "$ErrorActionPreference='Stop'; $c=New-SelfSignedCertificate -Subject 'CN={name}' -CertStoreLocation 'Cert:\\CurrentUser\\My' -Provider 'Microsoft Software Key Storage Provider' -KeyAlgorithm {algorithm} {rsa} -KeyUsage DigitalSignature -KeyExportPolicy NonExportable; $c.Thumbprint"
@@ -2553,7 +2553,7 @@ fn a_windows_store_identity_signs_with_its_issuers() {
     let mut random = [0u8; 16];
     getrandom::fill(&mut random).unwrap();
     let unique: String = random.iter().map(|b| format!("{b:02x}")).collect();
-    let [root, issuer, signer] = ["Root", "Issuer", "Signer"].map(|role| format!("PdfCraft Test {unique} {role}"));
+    let [root, issuer, signer] = ["Root", "Issuer", "Signer"].map(|role| format!("SilvaPDF Test {unique} {role}"));
     let mut create = |name: &str, signed_by: Option<&str>, extra: &str| {
         let by = signed_by.map(|t| format!("-Signer (Get-Item -LiteralPath 'Cert:\\CurrentUser\\My\\{t}')")).unwrap_or_default();
         let out = powershell(&format!(
@@ -2926,20 +2926,20 @@ fn encrypted_documents_take_a_document_timestamp() {
 fn visible_appearance_text_helvetica_cannot_draw_is_refused() {
     let id = pkcs12::open(&data("ec-p256.p12"), "test").unwrap();
     let shown = pdfcraft_sign::Appearance { reason: true, location: true, ..pdfcraft_sign::Appearance::default() };
-    let chinese = SignOptions { reason: Some("同意此文件".into()), appearance: shown.clone(), ..opts() };
-    let err = pdfcraft_sign::sign(&open(&fixture()), &id, &chinese).unwrap_err().to_string();
-    assert!(err.contains("\"同\" (U+540C)") && err.contains("the reason") && err.contains("sign without a visible appearance"), "{err}");
-    let located = SignOptions { location: Some("北京".into()), appearance: shown, ..opts() };
+    let japanese = SignOptions { reason: Some("承認します".into()), appearance: shown.clone(), ..opts() };
+    let err = pdfcraft_sign::sign(&open(&fixture()), &id, &japanese).unwrap_err().to_string();
+    assert!(err.contains("\"承\" (U+627F)") && err.contains("the reason") && err.contains("sign without a visible appearance"), "{err}");
+    let located = SignOptions { location: Some("東京".into()), appearance: shown, ..opts() };
     assert!(pdfcraft_sign::sign(&open(&fixture()), &id, &located).unwrap_err().to_string().contains("the location"));
     // Left out of the appearance, or signed invisibly: it signs, and the reason is kept as text.
-    let hidden = SignOptions { reason: Some("同意此文件".into()), ..opts() };
+    let hidden = SignOptions { reason: Some("承認します".into()), ..opts() };
     assert!(!hidden.appearance.reason, "the default appearance doesn't show the reason");
     pdfcraft_sign::sign(&open(&fixture()), &id, &hidden).unwrap();
-    let invisible = SignOptions { rect: None, ..chinese };
+    let invisible = SignOptions { rect: None, ..japanese };
     let signed = pdfcraft_sign::sign(&open(&fixture()), &id, &invisible).unwrap();
     let doc = open(&signed);
     let s = signatures(&doc, &signed, &TrustStore::default()).into_iter().find(|s| s.signed).unwrap();
-    assert_eq!(s.reason.as_deref(), Some("同意此文件"));
+    assert_eq!(s.reason.as_deref(), Some("承認します"));
 }
 
 /// The labels are the caller's words (a translation), so they are checked as the details are: a
@@ -2951,21 +2951,21 @@ fn appearance_labels_helvetica_cannot_draw_are_refused() {
     use pdfcraft_sign::{Appearance, AppearanceLabels};
     let id = pkcs12::open(&data("ec-p256.p12"), "test").unwrap();
     assert_eq!(AppearanceLabels::default().first_undrawable(), None, "the English labels are drawable");
-    let chinese = AppearanceLabels { signed_by: "数字签名者".into(), reason: "原因：".into(), ..AppearanceLabels::default() };
-    assert_eq!(chinese.first_undrawable(), Some(("signed_by", '数')));
+    let japanese = AppearanceLabels { signed_by: "署名者".into(), reason: "理由：".into(), ..AppearanceLabels::default() };
+    assert_eq!(japanese.first_undrawable(), Some(("signed_by", '署')));
     let sign = |labels: AppearanceLabels, appearance: Appearance, o: SignOptions| {
         pdfcraft_sign::sign(&open(&fixture()), &id, &SignOptions { appearance_labels: labels, appearance, ..o })
     };
 
     // The name is shown with its label (the default appearance): refused, saying which and what.
-    let err = sign(chinese.clone(), Appearance::default(), opts()).unwrap_err();
+    let err = sign(japanese.clone(), Appearance::default(), opts()).unwrap_err();
     let m = err.to_string();
     assert!(matches!(err, SignError::Unsupported(_)), "{err:?}");
-    assert!(m.contains("\"数\" (U+6570)") && m.contains("the signed_by label") && m.contains("leave the labels out"), "{m}");
+    assert!(m.contains("\"署\" (U+7F72)") && m.contains("the signed_by label") && m.contains("leave the labels out"), "{m}");
     let russian_date = AppearanceLabels { date: "Дата: ".into(), ..AppearanceLabels::default() };
     let m = sign(russian_date.clone(), Appearance::default(), opts()).unwrap_err().to_string();
     assert!(m.contains("the date label") && m.contains("U+0414"), "{m}");
-    let reason_only = AppearanceLabels { reason: "原因：".into(), ..AppearanceLabels::default() };
+    let reason_only = AppearanceLabels { reason: "理由：".into(), ..AppearanceLabels::default() };
     let shown = Appearance { reason: true, ..Appearance::default() };
     assert!(sign(reason_only.clone(), shown.clone(), opts()).unwrap_err().to_string().contains("the reason label"));
 
@@ -2973,9 +2973,9 @@ fn appearance_labels_helvetica_cannot_draw_are_refused() {
     sign(reason_only.clone(), Appearance::default(), opts()).unwrap();
     sign(reason_only.clone(), shown.clone(), SignOptions { reason: None, ..opts() }).unwrap();
     sign(reason_only, shown, SignOptions { reason: Some(String::new()), ..opts() }).unwrap();
-    sign(chinese.clone(), Appearance { labels: false, ..Appearance::default() }, opts()).unwrap();
+    sign(japanese.clone(), Appearance { labels: false, ..Appearance::default() }, opts()).unwrap();
     sign(russian_date, Appearance { date: false, ..Appearance::default() }, opts()).unwrap();
-    sign(chinese, Appearance::default(), SignOptions { rect: None, ..opts() }).unwrap();
+    sign(japanese, Appearance::default(), SignOptions { rect: None, ..opts() }).unwrap();
 
     // Labels Helvetica can draw are stamped as given, in place of the English ones.
     let german = AppearanceLabels {

@@ -437,13 +437,13 @@ pub(crate) fn row_break(c: char) -> bool {
 }
 
 /// Greedy word wrapping to `width` with `advance` giving a string's width. Each `\n` starts a
-/// new line. A row may also end inside a word of Chinese or Japanese text ([`crate::linebreak`]);
+/// new line. A row may also end inside a word of Japanese text ([`crate::linebreak`]);
 /// those pieces join without a space. Every white-space character is written as one space, so
 /// a run of spaces typed between, before or after words stays (#4199); only the spaces where a
 /// row wraps are dropped (recorded as the third value, so a later rejoin can restore the exact
 /// count instead of guessing one, #2529). The bool is true when the line continues the previous
 /// one because the next word did not fit, rather than because of a newline; the number is how
-/// many separator characters stood where that wrap fell (0 for a Chinese/Japanese word split,
+/// many separator characters stood where that wrap fell (0 for a Japanese word split,
 /// which has no space of its own; meaningless when the bool is false).
 pub(super) fn wrap(text: &str, width: f64, advance: impl Fn(&str) -> f64) -> Vec<(String, bool, usize)> {
     let mut out = Vec::new();

@@ -446,7 +446,7 @@ fn reflow_text(block: &TextBlock, lines: &[TextLine]) -> String {
                     out.pop();
                 }
                 // `gap` is the exact number of separator characters the wrap consumed (0 for a
-                // Chinese/Japanese word split, which has no space of its own) when the marker or
+                // Japanese word split, which has no space of its own) when the marker or
                 // the source recorded it; a line already ending in whitespace is left alone so a
                 // row whose own text kept a trailing space isn't doubled.
                 Some(gap) if !out.ends_with(char::is_whitespace) => out.push_str(&" ".repeat(gap)),

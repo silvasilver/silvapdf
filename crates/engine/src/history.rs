@@ -156,7 +156,7 @@ pub(crate) struct Editor {
     pub(crate) as_opened: Option<AsOpened>,
 }
 
-/// The file as read, before opening appended PdfCraft's own revisions to it.
+/// The file as read, before opening appended SilvaPDF's own revisions to it.
 #[derive(Clone)]
 pub(crate) struct AsOpened {
     pub(crate) cos: pdfcraft_cos::Document,

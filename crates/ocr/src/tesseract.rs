@@ -27,7 +27,7 @@ const MAX_STDERR: u64 = 256 * 1024;
 /// is truncated at the cap — corrupt or runaway output must not become unbounded memory in
 /// the word list, the text layer and the review UI.
 pub const MAX_WORDS: usize = 50_000;
-/// Tesseract's code for each language PdfCraft offers (ISO 639-1 → tessdata name). Only these
+/// Tesseract's code for each language SilvaPDF offers (ISO 639-1 → tessdata name). Only these
 /// codes ever reach the process, whatever the settings say.
 pub const LANGUAGE_CODES: &[(&str, &str)] = &[
     ("en", "eng"),
@@ -37,7 +37,6 @@ pub const LANGUAGE_CODES: &[(&str, &str)] = &[
     ("it", "ita"),
     ("pt", "por"),
     ("ru", "rus"),
-    ("zh", "chi_sim"),
     ("ja", "jpn"),
     ("ko", "kor"),
     ("ar", "ara"),
@@ -53,7 +52,6 @@ pub const LANGUAGE_NAMES: &[(&str, &str)] = &[
     ("it", "Italian"),
     ("pt", "Portuguese"),
     ("ru", "Russian"),
-    ("zh", "Chinese (Simplified)"),
     ("ja", "Japanese"),
     ("ko", "Korean"),
     ("ar", "Arabic"),
@@ -681,7 +679,6 @@ mod tests {
         assert_eq!(language_code("en"), "eng");
         assert_eq!(language_code(" EN "), "eng", "trimmed, case-insensitive");
         assert_eq!(language_code("de"), "deu");
-        assert_eq!(language_code("ZH"), "chi_sim");
         assert_eq!(language_code("ja"), "jpn");
         assert_eq!(language_code("ko"), "kor");
         assert_eq!(language_code("nl"), "nld");
@@ -689,7 +686,7 @@ mod tests {
         assert_eq!(language_code(""), "eng");
         // The security property: whatever the settings say, only allow-listed codes reach a
         // process.
-        for code in ["en", "de", "fr", "es", "it", "pt", "ru", "zh", "ja", "ko", "ar", "nl", "klingon", "", " eng ", "EN/;rm"] {
+        for code in ["en", "de", "fr", "es", "it", "pt", "ru", "ja", "ko", "ar", "nl", "klingon", "", " eng ", "EN/;rm"] {
             let mapped = language_code(code);
             assert!(LANGUAGE_CODES.iter().any(|(_, v)| *v == mapped), "{code:?} → {mapped:?} is not allow-listed");
         }
