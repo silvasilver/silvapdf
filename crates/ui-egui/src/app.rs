@@ -118,6 +118,22 @@ impl AppServices {
     }
 }
 
+/// The Silver Birch Living theme (the SBL report template's navy, teal, gold and cream), parsed once.
+// An invalid embedded file is a build defect that `sbl_theme_parses` catches.
+#[allow(clippy::expect_used)]
+pub fn sbl_theme() -> &'static Arc<craft::theme::ThemeDef> {
+    static THEME: std::sync::OnceLock<Arc<craft::theme::ThemeDef>> = std::sync::OnceLock::new();
+    THEME.get_or_init(|| {
+        Arc::new(craft::theme::format::parse(include_bytes!("sbl-theme.json")).map(|f| f.theme).expect("sbl-theme.json is a valid theme"))
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn sbl_theme_parses() {
+    assert_eq!(sbl_theme().id.as_str(), "silva.sbl");
+}
+
 /// A wake that asks `ctx` for a frame.
 fn wake_of(ctx: &egui::Context) -> Wake {
     let ctx = ctx.clone();
@@ -568,10 +584,8 @@ impl PdfCraftApp {
             .mode(self.theme_preference)
             .density(craft::theme::Size::Comfortable)
             .direction(direction)
-            .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)));
-        if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
-            root.set_theme(theme);
-        }
+            .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)))
+            .library_theme(Arc::clone(sbl_theme()));
         root.sizes = Arc::clone(sizes);
         // Every parameter dialog lays out as a document dialog: inline captions, shaded groups, buttons across the foot.
         root.values.set(craft::ui::patterns::form_dialogs::DialogLayout(craft::ui::patterns::form_dialogs::ParamLayout::Document));

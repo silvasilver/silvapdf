@@ -1,0 +1,62 @@
+{
+  "schema": "craft-design-theme",
+  "schema_version": 1,
+  "id": "silva.sbl",
+  "name": "Silver Birch Living",
+  "version": 1,
+  "variants": "both",
+  "contrast_intent": "standard",
+  "seeds": {
+    "accent": "#2b6f8d",
+    "neutral": "#5b6770",
+    "status": {
+      "bad": "#b23b3b",
+      "good": "#365f22",
+      "info": "#2b6f8d",
+      "warn": "#c6a15b"
+    }
+  },
+  "shape": null,
+  "light": {
+    "accent.soft": "#e3ecf0",
+    "accent.solid": "#123f59",
+    "accent.text": "#2b6f8d",
+    "line.border": "#d5dce2",
+    "line.control_edge": "#b7c1c9",
+    "line.divider": "#d5dce2",
+    "line.focus": "#2b6f8d",
+    "state.hover": "#edf3f0",
+    "state.pressed": "#dbe7ec",
+    "state.selected": "#dbe7ec",
+    "surface.background": "#f5f2ea",
+    "surface.canvas": "#e6e1d5",
+    "surface.panel": "#ffffff",
+    "surface.raised": "#ffffff",
+    "surface.sunken": "#ffffff",
+    "text.faint": "#7d8a93",
+    "text.muted": "#5b6770",
+    "text.normal": "#263238",
+    "text.on_accent": "#ffffff"
+  },
+  "dark": {
+    "accent.soft": "#1f4d6b",
+    "accent.solid": "#c6a15b",
+    "accent.text": "#d9bd84",
+    "line.border": "#2a4a60",
+    "line.control_edge": "#3d6079",
+    "line.divider": "#24435a",
+    "line.focus": "#c6a15b",
+    "state.hover": "#1b4560",
+    "state.pressed": "#21526f",
+    "state.selected": "#1f4d6b",
+    "surface.background": "#0d2536",
+    "surface.canvas": "#091b28",
+    "surface.panel": "#123f59",
+    "surface.raised": "#174a68",
+    "surface.sunken": "#0f3349",
+    "text.faint": "#8396a3",
+    "text.muted": "#b4c0c8",
+    "text.normal": "#eef1f3",
+    "text.on_accent": "#123f59"
+  }
+}

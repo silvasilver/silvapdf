@@ -14,7 +14,12 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.pdfcraft.png")),
-    accent: Some([0xb7, 0x02, 0x28]),
+    // SBL navy; updates are checked against the fork's releases, not upstream PdfCraft's.
+    accent: Some([0x12, 0x3f, 0x59]),
+    name: "SilvaPDF",
+    tagline: "Silva PDF",
+    repo: "silvasilver/silvapdf",
+    developer: "Silva",
     ..craft::update::suite::PDFCRAFT
 };
 
@@ -73,6 +78,7 @@ use pdfcraft_engine::{DocId, Session};
 pub use app::AppServices;
 #[cfg(not(target_arch = "wasm32"))]
 pub use app::UpdateSource;
+pub use app::sbl_theme;
 pub use canvas::DocView;
 
 /// Smallest window the shell is laid out for, in egui points (logical pixels, so the OS scale
